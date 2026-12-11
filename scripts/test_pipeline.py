@@ -122,7 +122,7 @@ def run(planfile,manifestfile,project,out,gate,supersedes=()):
 def check(planfile,manifestfile,results,through,approval=False,project=Path.cwd()):
     try:p,m,snap=inputs(planfile,manifestfile,project)
     except (OSError,ValueError,KeyError,TypeError,AttributeError,subprocess.SubprocessError) as e:return [str(e)]
-    errs=validate(m,manifestfile.resolve().parent,through);pd=digest(planfile);runs={};receipts={}
+    errs=validate(m,manifestfile.resolve().parent,through);pd=digest(planfile);runs={};receipts={};receipt_artifacts={};passed_artifacts={}
     if not results.resolve().is_relative_to(manifestfile.resolve().parent):return errs+['Results must be inside evidence folder']
     limit=int(through[1]);cases={c['id']:c for c in p['cases']}
     for f in sorted(results.glob('*/run.json')):
@@ -144,6 +144,7 @@ def check(planfile,manifestfile,results,through,approval=False,project=Path.cwd(
                     report=inside(f.parent,row['report'])
                     if digest(report)!=row['report_sha256'] or verify_report(report,c)!=row['tests']:raise ValueError('Invalid report receipt '+row['id'])
                 receipts.setdefault(row['id'],{})[rid]=passed
+                if passed:receipt_artifacts.setdefault(row['id'],{})[rid]=report
             runs[rid]=receipt
         except (OSError,ValueError,KeyError,TypeError,ParseError) as e:errs.append(str(f)+': '+str(e))
     superseded=set()
@@ -160,10 +161,22 @@ def check(planfile,manifestfile,results,through,approval=False,project=Path.cwd(
         if c['method']=='command':
             active={k:v for k,v in receipts.get(c['id'],{}).items() if k not in superseded}
             if not active or not all(active.values()):errs.append(c['id']+': missing or failed active execution receipt')
+            else:passed_artifacts[c['id']]={receipt_artifacts[c['id']][rid] for rid in active}
         else:
             row=manual.get(c['id'],{});path=(results/row.get('artifact','')).resolve()
             if not (row.get('status')=='PASS' and row.get('revision')==snap['revision'] and row.get('plan_sha256')==pd and all(validstr(row.get(k)) for k in ('actual','reviewer','environment','method_detail')) and path.is_relative_to(results.resolve()) and path.is_file() and digest(path)==row.get('sha256')):errs.append(c['id']+': manual/review evidence missing or failed')
             elif p['mode']=='release' and c['method']=='manual' and row.get('kind')!='real':errs.append(c['id']+': release needs real manual evidence')
+            else:passed_artifacts[c['id']]={path}
+    for target,g in obligations(p,m).items():
+        if ':' in target or int(g[1])>limit:continue
+        record=m['gates'].get(target,{}) if target in GATES else m['rules'].get(target,{})
+        if record.get('status')!='PASS':continue
+        linked=False
+        for e in record.get('evidence',[]):
+            test_id=e.get('test_id'); case=cases.get(test_id)
+            if case and target in case['covers'] and test_id in passed_artifacts:
+                if inside(manifestfile.resolve().parent,e['path']) in passed_artifacts[test_id]:linked=True
+        if not linked:errs.append(target+': manifest PASS not linked to an active test report/review artifact')
     if approval or p['mode']=='release':
         a=load(results/'approvals.json') if (results/'approvals.json').is_file() else {}
         roles=lambda g: ['product-owner','business-rule-owner'] if g in GATES[:3] else (['design-owner']+(['product-owner'] if p['risk']=='high' else [])) if g in GATES[3:5] else ['test-owner']+(['security-owner','data-protection-owner'] if p['risk']=='high' else [])

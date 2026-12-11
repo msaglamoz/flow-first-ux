@@ -33,7 +33,7 @@ def validate_flow(model,inventory):
         req(not (initial in success and edges),tid+': initial success bypass')
         if not edges:req(bool(task.get('static_reason')),tid+': no transitions needs justification')
     req(len(all_edges)==len(set(all_edges)) and set(all_edges)=={t['id'] for t in inventory['transition']},'Flow/transition inventory mismatch')
-        req(len(all_states)==len(set(all_states)) and set(all_states)=={s['id'] for s in inventory['state']},'Flow/state inventory mismatch')
+    req(len(all_states)==len(set(all_states)) and set(all_states)=={s['id'] for s in inventory['state']},'Flow/state inventory mismatch')
     return errors
 def scenarios(model):
     return [{'task':t['id'],'transition':e['id'],'checks':['success','guard','error','cancel','retry','late-duplicate'],'source':e['source']} for t in model['tasks'] for e in t['transitions']]

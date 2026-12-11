@@ -41,7 +41,17 @@ class PipelineTests(unittest.TestCase):
         f=self.e/(field+'.json');save(f,obj);self.p[field]={'path':f.name,'sha256':digest(f)}
     save(self.pf,self.p);save(self.mf,self.m)
  def run_gate(self,g='G0',name=None,supersedes=()):
-    return run(self.pf,self.mf,self.project,self.results/(name or g),g,supersedes)
+    rows=run(self.pf,self.mf,self.project,self.results/(name or g),g,supersedes)
+    for row in rows:
+        if row['status']=='PASS':self.link(row['id'],self.results/(name or g)/row['report'])
+    return rows
+ def link(self,case_id,path):
+    c=next(c for c in self.p['cases'] if c['id']==case_id)
+    for target in c['covers']:
+        if ':' in target:continue
+        record=self.m['gates'][target] if target in GATES else self.m['rules'][target]
+        record['evidence'][0].update({'path':str(path.relative_to(self.e)),'sha256':digest(path),'test_id':case_id})
+    save(self.mf,self.m)
  def check_gate(self,g='G0',approval=False):
     return check(self.pf,self.mf,self.results,g,approval,self.project)
  def input_check(self):return inputs(self.pf,self.mf,self.project)
@@ -74,6 +84,8 @@ class PipelineTests(unittest.TestCase):
     rows=self.run_gate();(self.results/'G0'/rows[0]['log']).write_text('tampered',encoding='utf-8');self.assertTrue(self.check_gate())
  def test_tamper_report(self):
     rows=self.run_gate();(self.results/'G0'/rows[0]['report']).write_text('tampered',encoding='utf-8');self.assertTrue(self.check_gate())
+ def test_unlinked_manifest(self):
+    self.run_gate();self.m['gates']['G0']['evidence'][0]['test_id']='NOT-A-TEST';save(self.mf,self.m);self.assertTrue(any('not linked' in s for s in self.check_gate()))
  def test_plan_changed(self):
     self.run_gate();self.p['risk_reason']='changed';self.write();self.assertTrue(self.check_gate())
  def test_release_simulation(self):self.p['mode']=self.m['mode']='release';self.assertTrue(check_plan(self.p,self.m))
@@ -94,7 +106,7 @@ class PipelineTests(unittest.TestCase):
     c=self.p['cases'][0];c['method']='review';self.write();self.run_gate();self.assertTrue(self.check_gate())
     f=self.results/'review.txt';f.write_text('synthetic review',encoding='utf-8')
     save(self.results/'manual.json',{c['id']:{'status':'PASS','actual':'fixture','reviewer':'fixture','environment':'fixture','method_detail':'fixture','revision':self.p['revision'],'plan_sha256':digest(self.pf),'artifact':f.name,'sha256':digest(f),'kind':'review'}})
-    self.assertEqual(self.check_gate(),[])
+    self.link(c['id'],f);self.assertEqual(self.check_gate(),[])
  def test_unverified_success(self):
     self.flow['tasks'][0]['transitions'][0]['verified_result']=False;self.write()
     with self.assertRaisesRegex(ValueError,'unverified success'):self.input_check()
