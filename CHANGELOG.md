@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.2.1 — security remediation
+
+- Remove plan-controlled process execution identified by Socket in an older revision; no inherited test-process environment.
+- Reject executable plan fields and legacy command cases. Separate begin, external project testing, collect and check; validate report provenance and source/plan identity.
+- Retain fixed read-only Git snapshot queries and maintainer-only self-tests. Rebuild previous plans and receipts. External scan and agent effectiveness are not certified by package CI.
+
 ## 3.2.0 — evaluation candidate
 
 - Source snapshot and assertion-file checks; fresh JUnit/TRX/axe/Lighthouse report validation.

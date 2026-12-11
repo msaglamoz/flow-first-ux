@@ -16,7 +16,10 @@ def inside(root, relative):
         raise ValueError("Artifact path escapes workspace")
     return p
 def git(root,*args):
-    return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.PIPE,timeout=30)
+    allowed={('rev-parse','--show-toplevel'),('rev-parse','HEAD'),('ls-files','--stage','-z'),('ls-files','-z','--cached'),('ls-files','-z','--others','--exclude-standard')}
+    if args not in allowed:raise ValueError('Only fixed read-only Git queries are supported')
+    try:return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.PIPE,timeout=30)
+    except subprocess.SubprocessError as e:raise RuntimeError('Git source snapshot failed') from e
 def snapshot(project,evidence):
     project=project.resolve(); evidence=evidence.resolve()
     if project==evidence or project.is_relative_to(evidence):
@@ -107,13 +110,6 @@ def verify_report(path,case):
     if not found or not set(expected)<=found:raise ValueError("Missing expected tests: "+', '.join(sorted(set(expected)-found)))
     return sorted(found)
 
-def safe_env(report):
-    names={'PATH','PATHEXT','SYSTEMROOT','WINDIR','COMSPEC','TEMP','TMP','TMPDIR','LANG','LC_ALL','TZ','HOME','USERPROFILE','APPDATA','LOCALAPPDATA','PROGRAMFILES','PROGRAMFILES(X86)','PROGRAMDATA','SYSTEMDRIVE','DOTNET_ROOT','JAVA_HOME','ANDROID_HOME','ANDROID_SDK_ROOT'}
-    env={k:v for k,v in os.environ.items() if k.upper() in names}
-    env['FLOW_FIRST_REPORT']=str(report.resolve())
-    env['PYTHONDONTWRITEBYTECODE']='1'
-    return env
-
 def verify_inventory(plan,project,evidence,snap):
     from flow_model import validate_flow
     ref=plan.get('inventory_baseline',{})
@@ -158,4 +154,4 @@ def verify_inventory(plan,project,evidence,snap):
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('project',type=Path);p.add_argument('--evidence',required=True,type=Path);a=p.parse_args()
     try:print(json.dumps(snapshot(a.project,a.evidence),indent=2))
-    except (OSError,ValueError,subprocess.SubprocessError) as e:print("BLOCK: "+str(e),file=sys.stderr);sys.exit(1)
+    except (OSError,ValueError,RuntimeError) as e:print("BLOCK: "+str(e),file=sys.stderr);sys.exit(1)

@@ -4,7 +4,7 @@
 
 **ThinkPoint tarafından geliştirilen açık Agent Skill.**
 
-`UX-001 v3.1.0` · Skill `3.2.0` · MIT Lisansı · Değerlendirme sürümü
+`UX-001 v3.1.0` · Skill `3.2.1` · MIT Lisansı · Değerlendirme sürümü
 
 [English README](README.md)
 
@@ -52,7 +52,7 @@ Bu paket değerlendirme sürümüdür. Gerçek Antigravity, Claude ve Codex kar�
 
 ## v3.1: gerçek test yürütme ve onay ayrımı
 
-91 kural; risk sınıfı, kişisel/biyometrik veri ve insan onayı. `references/test-execution.md` yürütme sözleşmesi; `assets/test-plan.template.json` plan şablonu. `scripts/test_pipeline.py plan/run/check` proje testlerini çalıştırır, çıktı özeti ve kapsamı denetler. `validate_gates.py` ile birlikte çalıştırılır. Gerçek cihaz, ekran okuyucu, insan kullanılabilirlik testi ve insan onayı otomatik olarak uydurulamaz; eksikse engel kalır. Test planı kapsamının ve test kodunun doğruluğu bağımsız denetim gerektirir. Yalnızca gözden geçirilmiş ve yetkilendirilmiş test komutlarını çalıştır; üretim veya gerçek kişisel veri üzerinde çalıştırma.
+91 kural; risk sınıfı, kişisel/biyometrik veri ve insan onayı. `references/test-execution.md` yürütme sözleşmesi; `assets/test-plan.template.json` plan şablonu. `scripts/test_pipeline.py plan/begin/collect/check` proje testlerini çalıştırır, çıktı özeti ve kapsamı denetler. `validate_gates.py` ile birlikte çalıştırılır. Gerçek cihaz, ekran okuyucu, insan kullanılabilirlik testi ve insan onayı otomatik olarak uydurulamaz; eksikse engel kalır. Test planı kapsamının ve test kodunun doğruluğu bağımsız denetim gerektirir. Yalnızca gözden geçirilmiş ve yetkilendirilmiş test komutlarını çalıştır; üretim veya gerçek kişisel veri üzerinde çalıştırma.
 
 ## ThinkPoint hakkında
 
@@ -65,3 +65,7 @@ Flow First UX, ThinkPoint'in yapay zekâ destekli yazılım geliştirme için do
 Gerçek Git kaynak özeti, gözden geçirilmiş envanter, durum/geçiş modeli ve yapılandırılmış test raporları zorunludur. Kaynak değiştiğinde eski kanıt geçersiz olur. Boş/atlanan/başarısız raporlar, eksik kapsam ve önceki teknik kapı eksikliği engeldir. Başarısız deneme açıkça yeni denemeyle ilişkilendirilir; geçmiş korunur. Önceki manifest yeniden hazırlanmalıdır; kendiliğinden PASS olmaz. UX-001'in normatif sürümü 3.1.0 olarak kalır. Gerçek ajan, cihaz ve kullanıcı deneyimi sonuçları henüz doğrulanmadı.
 
 CI ayrıca gerçek pytest rapor entegrasyonu ve sürümü sabitlenmiş skills CLI keşfini ve proje dizinine kurulumunu sınar. Skill'in gerçek ajan içinde uygulanması ayrı değerlendirmedir.
+
+## Güvenlik güncellemesi 3.2.1
+
+Socket'in eski revizyonda işaretlediği plan kontrollü komut çalıştırma kaldırıldı. Testler yetkili proje araçları veya CI tarafından ayrı yürütülür; skill yalnızca raporları doğrular. Eski `method: command` planları ve kayıtlar yeniden hazırlanmalıdır. `method: report`, üretici ve harici yürütme metadata bilgisi gerekir. [Yeni kanıt sözleşmesi](references/hardened-execution.md). Harici güvenlik denetiminin geçtiği ancak yeni raporla doğrulanabilir.

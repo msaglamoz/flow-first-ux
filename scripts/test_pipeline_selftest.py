@@ -1,7 +1,7 @@
 """Synthetic package tests; never real-product acceptance evidence."""
 import copy, json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
-from test_pipeline import RULES,GATES,CHECKS,obligations,check_plan,inputs,run,check,save,digest
+from test_pipeline import RULES,GATES,CHECKS,obligations,check_plan,inputs,begin,collect,check,save,digest
 from evidence_integrity import snapshot,report_tests,verify_report
 from flow_model import validate_flow
 
@@ -33,7 +33,7 @@ class PipelineTests(unittest.TestCase):
     obs=obligations(self.p,self.m)
     groups=[([o for o,x in obs.items() if x==g and ":" not in o],g) for g in GATES]+[([o],g) for o,g in obs.items() if ":" in o]
     for i,(o,g) in enumerate(groups):
-        self.p['cases'].append({'id':f'T{i:03}','gate':g,'covers':o,'source':'fixture','scenario':'fixture only','expected':'assertion succeeds','method':'command','kind':'simulation','assertion':'fixture arithmetic','assertion_path':'fixture.py','assertion_line':4,'report_format':'junit','expected_tests':['fixture.test'],'argv':[sys.executable,'-S','fixture.py']})
+        self.p['cases'].append({'id':f'T{i:03}','gate':g,'covers':o,'source':'fixture','scenario':'fixture only','expected':'assertion succeeds','method':'report','kind':'simulation','assertion':'fixture arithmetic','assertion_path':'fixture.py','assertion_line':4,'producer':'synthetic fixture','report_format':'junit','expected_tests':['fixture.test']})
     self.write()
  def tearDown(self):self.tmp.cleanup()
  def write(self):
@@ -41,10 +41,19 @@ class PipelineTests(unittest.TestCase):
         f=self.e/(field+'.json');save(f,obj);self.p[field]={'path':f.name,'sha256':digest(f)}
     save(self.pf,self.p);save(self.mf,self.m)
  def run_gate(self,g='G0',name=None,supersedes=()):
-    rows=run(self.pf,self.mf,self.project,self.results/(name or g),g,supersedes)
+    out=self.results/(name or g)
+    expected=begin(self.pf,self.mf,self.project,out,g,supersedes)
+    for entry in expected:
+        failed=(self.e/'fail.flag').exists()
+        (out/entry['report']).write_text('<testsuite tests="1"><testcase classname="fixture" name="test">'+('<failure/>' if failed else '')+'</testcase></testsuite>',encoding='utf-8')
+        self.meta(out,entry,0)
+    rows=collect(self.pf,self.mf,self.project,out,g)
     for row in rows:
         if row['status']=='PASS':self.link(row['id'],self.results/(name or g)/row['report'])
     return rows
+ def meta(self,out,entry,exit_code):
+    case=next(c for c in self.p['cases'] if c['id']==entry['id'])
+    save(out/entry['metadata'],{'revision':self.p['revision'],'plan_sha256':digest(self.pf),'run_id':out.name,'test_id':entry['id'],'producer':case['producer'],'environment':'unit test','execution_reference':'fixture only','exit_code':exit_code})
  def link(self,case_id,path):
     c=next(c for c in self.p['cases'] if c['id']==case_id)
     for target in c['covers']:
@@ -67,9 +76,9 @@ class PipelineTests(unittest.TestCase):
         rows=self.run_gate(g);self.assertTrue(rows);self.assertTrue(all(x['status']=='PASS' for x in rows));self.assertEqual(self.check_gate(g),[])
     self.assertTrue(self.check_gate('G6',True))
  def test_command_failure(self):
-    self.p['cases'][0]['argv']=[sys.executable,'-S','-c','assert False'];self.write();self.assertEqual(self.run_gate()[0]['status'],'FAIL');self.assertTrue(self.check_gate())
+    out=self.results/'G0'; entry=begin(self.pf,self.mf,self.project,out,'G0')[0];(out/entry['report']).write_text('<testsuite><testcase classname="fixture" name="test"/></testsuite>',encoding='utf-8');self.meta(out,entry,1);self.assertEqual(collect(self.pf,self.mf,self.project,out,'G0')[0]['status'],'FAIL');self.assertTrue(self.check_gate())
  def test_noop_rejected(self):
-    self.p['cases'][0]['argv']=[sys.executable,'-S','-c','pass'];self.write();self.assertEqual(self.run_gate()[0]['status'],'FAIL');self.assertTrue(self.check_gate())
+    out=self.results/'G0';begin(self.pf,self.mf,self.project,out,'G0');self.assertEqual(collect(self.pf,self.mf,self.project,out,'G0')[0]['status'],'BLOCKED');self.assertTrue(self.check_gate())
  def test_missing_assertion_source(self):
     self.p['cases'][0]['assertion_path']='not-there.py';self.write()
     with self.assertRaises(ValueError):self.input_check()
@@ -80,8 +89,8 @@ class PipelineTests(unittest.TestCase):
     self.run_gate();(self.project/'fixture.py').write_text('changed',encoding='utf-8');self.assertTrue(self.check_gate())
  def test_untracked_source(self):
     self.run_gate();(self.project/'new.py').write_text('new',encoding='utf-8');self.assertTrue(self.check_gate())
- def test_tamper_log(self):
-    rows=self.run_gate();(self.results/'G0'/rows[0]['log']).write_text('tampered',encoding='utf-8');self.assertTrue(self.check_gate())
+ def test_tamper_metadata(self):
+    rows=self.run_gate();(self.results/'G0'/rows[0]['metadata']).write_text('tampered',encoding='utf-8');self.assertTrue(self.check_gate())
  def test_tamper_report(self):
     rows=self.run_gate();(self.results/'G0'/rows[0]['report']).write_text('tampered',encoding='utf-8');self.assertTrue(self.check_gate())
  def test_unlinked_manifest(self):
@@ -160,4 +169,22 @@ class PipelineTests(unittest.TestCase):
     e=dict(self.flow['tasks'][0]['transitions'][0],id='two')
     self.flow['tasks'][0]['transitions'].append(e)
     self.assertTrue(any('duplicate event/guard' in s for s in validate_flow(self.flow,self.p['inventory'])))
+ def test_plan_executable_fields_rejected(self):
+    self.p['cases'][0]['argv']=['untrusted-program'];self.write()
+    self.assertTrue(any('executable fields prohibited' in x for x in check_plan(self.p,self.m)))
+    with self.assertRaises(ValueError):self.run_gate()
+ def test_legacy_command_rejected(self):
+    self.p['cases'][0]['method']='command';self.write();self.assertTrue(check_plan(self.p,self.m))
+ def test_uncollected_blocks(self):
+    begin(self.pf,self.mf,self.project,self.results/'G0','G0')
+    self.assertTrue(any('Uncollected' in x for x in self.check_gate()))
+ def test_collect_stale_source(self):
+    begin(self.pf,self.mf,self.project,self.results/'G0','G0')
+    (self.project/'fixture.py').write_text('changed',encoding='utf-8')
+    with self.assertRaises(ValueError):collect(self.pf,self.mf,self.project,self.results/'G0','G0')
+ def test_collect_wrong_run(self):
+    out=self.results/'G0';entry=begin(self.pf,self.mf,self.project,out,'G0')[0]
+    (out/entry['report']).write_text('<testsuite><testcase classname="fixture" name="test"/></testsuite>',encoding='utf-8')
+    self.meta(out,entry,0);m=json.loads((out/entry['metadata']).read_text());m['run_id']='wrong';save(out/entry['metadata'],m)
+    self.assertNotEqual(collect(self.pf,self.mf,self.project,out,'G0')[0]['status'],'PASS')
 if __name__=='__main__':unittest.main()

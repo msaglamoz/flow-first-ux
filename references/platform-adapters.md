@@ -1,6 +1,6 @@
 # Platform test adapters
 
-The runner consumes fresh JUnit XML, .NET TRX, axe JSON or Lighthouse JSON and checks specified test identities. It does not install frameworks, discover arbitrary product controls, or run a device lab. Choose tools from project dependencies and existing CI; do not introduce them without authorization. Tests below are integration recipes, not executed platform validation.
+The validator consumes fresh JUnit XML, .NET TRX, axe JSON or Lighthouse JSON and checks specified test identities. It does not install frameworks, discover arbitrary product controls, or run a device lab. Choose tools from project dependencies and existing CI; do not introduce them without authorization. Tests below are integration recipes, not executed platform validation.
 
 | Surface | Framework / report | Required actual assertions |
 |---|---|---|
@@ -17,4 +17,4 @@ The runner consumes fresh JUnit XML, .NET TRX, axe JSON or Lighthouse JSON and c
 
 JUnit identity is classname.name (or name without classname); TRX identity is UnitTestResult testName. Run a focused suite: zero tests, duplicates, failure, skip or disabled tests are blocking. For axe-json expected_tests are axe rule IDs with nonempty passing nodes; violations and incomplete checks block that automatic case; separate manual checks are required, not a blanket WCAG claim. Lighthouse-json uses expected_tests audit IDs and thresholds mapping each ID to a score between 0 and 1; no runtime error accepted. Do not interpret a performance score as task success or a complete accessibility audit.
 
-A trusted wrapper should read FLOW_FIRST_REPORT and direct the real framework to write there. For example Python subprocess.run(["pytest","--junitxml",os.environ["FLOW_FIRST_REPORT"],"tests/test_workflow.py"],check=True). For .NET use dotnet test with a TRX logger and report location, move the actual fresh output to FLOW_FIRST_REPORT if needed. Do not generate dummy result files. Keep raw reports and actual assertions linked. Manual/real-device/user tests are not interchangeable with mock reports.
+Use the project's existing authorized test workflow to emit fresh reports to the paths returned by begin. Record actual process outcome and external provenance using the metadata template. For .NET use the project's existing TRX logger; for web use framework JUnit or axe/Lighthouse reports. The skill never launches the project tools or executes plan content. Keep original artifacts and review actual assertions. Manual/real-device/user tests are not interchangeable with mock reports.
