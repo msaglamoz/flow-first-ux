@@ -12,9 +12,25 @@
 
 ## Kurulum
 
+**macOS / Linux:**
+
 ```sh
 npx skills add msaglamoz/flow-first-ux
 ```
+
+**Windows PowerShell:**
+
+```powershell
+npx.cmd skills add msaglamoz/flow-first-ux
+```
+
+Windows'ta tüm projeler için global kurulum:
+
+```powershell
+npx.cmd skills add msaglamoz/flow-first-ux -g
+```
+
+PowerShell, dijital olarak imzalanmamış `npx.ps1` dosyasını engellerse yukarıdaki `npx.cmd` komutunu kullan. Bu yöntem Windows komut başlatıcısını kullanır; PowerShell güvenlik politikasını değiştirmek gerekmez. Global kurulu skill'leri listelemek için `npx.cmd skills list -g` çalıştır.
 
 Hedef ajanda kurulum ve skill keşfi ayrıca doğrulanmalıdır.
 

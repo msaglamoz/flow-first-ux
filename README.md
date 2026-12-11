@@ -26,9 +26,25 @@ Start a new session after installation if necessary. Ask the agent to apply the 
 
 Install from the public repository:
 
+**macOS / Linux:**
+
 ```sh
 npx skills add msaglamoz/flow-first-ux
 ```
+
+**Windows PowerShell:**
+
+```powershell
+npx.cmd skills add msaglamoz/flow-first-ux
+```
+
+For a global installation on Windows:
+
+```powershell
+npx.cmd skills add msaglamoz/flow-first-ux -g
+```
+
+If PowerShell blocks `npx.ps1` because it is not digitally signed, use `npx.cmd` as shown above. This uses the Windows command launcher and does not require changing PowerShell execution policy. To list globally installed skills, run `npx.cmd skills list -g`.
 
 Platform discovery and installation must still be verified on the target host.
 
