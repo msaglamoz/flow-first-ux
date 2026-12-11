@@ -4,7 +4,7 @@
 
 **An open Agent Skill by ThinkPoint.**
 
-`UX-001 v3.1.0` · Skill `3.2.0` · MIT License · Evaluation release
+`UX-001 v3.1.0` · Skill `3.2.1` · MIT License · Evaluation release
 
 Correct workflows before beautiful interfaces. A portable Agent Skill for product discovery, workflow engineering, interaction design, accessibility and evidence-based acceptance.
 
@@ -96,12 +96,16 @@ Flow First UX is a ThinkPoint open engineering initiative: correct workflows, ev
 The skill applies UX-001's own engineering rules. Third-party standards and guidance are referenced, not licensed or certified by this package. The original skill and its documentation are released under the MIT License (see LICENSE in the repository). Third-party standards remain subject to their respective terms.
 
 ## v3.1 execution overlay
-91 rules, risk classification, privacy and human gate approval. See `references/test-execution.md` for the mandatory executable coverage plan and `scripts/test_pipeline.py plan/run/check`. Run only reviewed commands in a safe test workspace. Manual/device/user tests and authenticated human approval remain external. The structural validator and execution checker are both required, neither certifies semantic correctness.
+91 rules, risk classification, privacy and human gate approval. See `references/test-execution.md` for the mandatory executable coverage plan and `scripts/test_pipeline.py plan/begin/collect/check`. Project tests run in an authorized project-owned workflow; the skill only validates reports. Manual/device/user tests and authenticated human approval remain external. The structural validator and execution checker are both required, neither certifies semantic correctness.
 
 ## v3.2 hardened execution
 
 [Execution guide](references/hardened-execution.md) · [Platform adapters](references/platform-adapters.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-The new runner needs a reviewed inventory baseline, flow model, current Git source fingerprint and real structured test reports. A previous manifest without those fields must be rebuilt; it is not silently migrated to PASS. The normative UX-001 standard remains 3.1.0. Run the package self-tests and inspect [CI](https://github.com/msaglamoz/flow-first-ux/actions). External agent/device/user evaluations remain pending; no certification or semantic guarantee is claimed.
+The report validator needs a reviewed inventory baseline, flow model, current Git source fingerprint and real structured test reports. A previous manifest without those fields must be rebuilt; it is not silently migrated to PASS. The normative UX-001 standard remains 3.1.0. Run the package self-tests and inspect [CI](https://github.com/msaglamoz/flow-first-ux/actions). External agent/device/user evaluations remain pending; no certification or semantic guarantee is claimed.
 
 For source-bound plan scaffolding see the execution guide. CI also exercises an actual pytest integration and a pinned skills CLI discovery and project-directory installation check; successful copying is not external-agent invocation.
+
+## Security update 3.2.1
+
+Removes plan-controlled command execution identified in the Socket review of an older revision. Plans now use `method: report`, with a producer and external execution metadata. The skill prepares destinations and validates reports without launching project tools. See [external evidence contract](references/hardened-execution.md). Rebuild legacy plans/receipts; no security-scan pass is claimed until independently confirmed.
