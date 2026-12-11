@@ -1,8 +1,20 @@
-# Flow First UX — UX-001 v3.1.0
+# Flow First UX
+
+**ThinkPoint tarafından geliştirilen açık Agent Skill.**
+
+`UX-001 v3.1.0` · MIT Lisansı · Değerlendirme sürümü
+
+[English README](README.md)
 
 Önce doğru iş akışı, sonra görsel arayüz. Ürün, iş akışı, etkileşim, erişilebilirlik ve kanıta dayalı kabul için platform bağımsız Agent Skill.
 
 ## Kurulum
+
+```sh
+npx skills add msaglamoz/flow-first-ux
+```
+
+Hedef ajanda kurulum ve skill keşfi ayrıca doğrulanmalıdır.
 
 ZIP'i aç; `flow-first-ux` klasörünün tamamını hedef dizine kopyala. Windows'ta `~` kullanıcı dizinidir (`%USERPROFILE%`).
 
@@ -16,8 +28,12 @@ Gerekirse yeni oturum aç. Örnek istek: "Flow First UX kullan; mevcut kaynak ko
 
 Python 3.9+ ile `python scripts/validate_skill.py` `python scripts/test_validator.py` ve `python scripts/test_pipeline_selftest.py` komutlarını skill dizininde çalıştır. Ayrıntılı kullanım için İngilizce README ve `assets/workbook.md` dosyasına bak. Başlangıç manifesti doğrulanmamış olduğundan başarısız olmalıdır. Doğrulayıcı kanıt dosyalarının varlığını, özetlerini ve beyan edilen durumları kontrol eder; kanıtın doğruluğunu veya gerçek erişilebilirliği garanti etmez.
 
-Bu paket değerlendirme sürümüdür. Gerçek Antigravity, Claude ve Codex karşılaştırmalı testleri henüz yapılmadı. Skill ve özgün dokümantasyonu MIT lisansı ile yayımlanır (depodaki LICENSE dosyasına bakın). Harici standartlar kendi lisans koşullarına tabidir. GitHub Actions, paketin kendi doğrulayıcı testlerini çalıştıracak şekilde yapılandırılmıştır; uzak CI çalışması henüz doğrulanmadı.
+Bu paket değerlendirme sürümüdür. Gerçek Antigravity, Claude ve Codex karşılaştırmalı testleri henüz yapılmadı. Skill ve özgün dokümantasyonu MIT lisansı ile yayımlanır (depodaki LICENSE dosyasına bakın). Harici standartlar kendi lisans koşullarına tabidir. GitHub Actions, paketin kendi doğrulayıcı testlerini çalıştıracak şekilde yapılandırılmıştır; uzak CI sonuçları [Actions](https://github.com/msaglamoz/flow-first-ux/actions) sayfasından izlenebilir.
 
 ## v3.1: gerçek test yürütme ve onay ayrımı
 
 91 kural; risk sınıfı, kişisel/biyometrik veri ve insan onayı. `references/test-execution.md` yürütme sözleşmesi; `assets/test-plan.template.json` plan şablonu. `scripts/test_pipeline.py plan/run/check` proje testlerini çalıştırır, çıktı özeti ve kapsamı denetler. `validate_gates.py` ile birlikte çalıştırılır. Gerçek cihaz, ekran okuyucu, insan kullanılabilirlik testi ve insan onayı otomatik olarak uydurulamaz; eksikse engel kalır. Test planı kapsamının ve test kodunun doğruluğu bağımsız denetim gerektirir. Yalnızca gözden geçirilmiş ve yetkilendirilmiş test komutlarını çalıştır; üretim veya gerçek kişisel veri üzerinde çalıştırma.
+
+## ThinkPoint hakkında
+
+Flow First UX, ThinkPoint'in yapay zekâ destekli yazılım geliştirme için doğru iş akışı, kanıta dayalı uygulama ve erişilebilir arayüzleri birleştiren açık mühendislik girişimidir. Ürün adı Flow First UX, teknik skill kimliği `flow-first-ux` olarak korunur. [Marka ve atıf ilkeleri](BRAND.md).

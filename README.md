@@ -1,4 +1,8 @@
-# Flow First UX — UX-001 v3.1.0
+# Flow First UX
+
+**An open Agent Skill by ThinkPoint.**
+
+`UX-001 v3.1.0` · MIT License · Evaluation release
 
 Correct workflows before beautiful interfaces. A portable Agent Skill for product discovery, workflow engineering, interaction design, accessibility and evidence-based acceptance.
 
@@ -18,7 +22,13 @@ Extract the ZIP and copy the entire `flow-first-ux` directory into the appropria
 
 Start a new session after installation if necessary. Ask the agent to apply the skill to a scoped task. Verify that the skill is discovered and that evidence is recorded. For hosted Claude or ChatGPT, consult the host's skill/plugin packaging and upload requirements; this archive is a standalone skill, not a marketplace plugin.
 
-Once the public repository is available, users can also try `npx skills add msaglamoz/flow-first-ux`; platform discovery and installation must be verified on the target host.
+Install from the public repository:
+
+```sh
+npx skills add msaglamoz/flow-first-ux
+```
+
+Platform discovery and installation must still be verified on the target host.
 
 ## Local verification
 
@@ -48,6 +58,15 @@ For CI, run the gate validator against the versioned manifest with `--through G6
 - `assets/`: evidence workbook and manifest template.
 - `scripts/`: local format check, manifest initialization, hashing, gate validator and regression tests.
 - `evals/`: 15 comparative evaluation scenarios; external agent runs pending.
+
+## About ThinkPoint
+
+Flow First UX is a ThinkPoint open engineering initiative: correct workflows, evidence-driven implementation and accessible interfaces for AI-assisted software development. The product name is Flow First UX; the portable skill identifier remains `flow-first-ux`.
+
+- [Repository](https://github.com/msaglamoz/flow-first-ux)
+- [Brand and attribution](BRAND.md)
+- [Report an issue](https://github.com/msaglamoz/flow-first-ux/issues)
+- [Package CI](https://github.com/msaglamoz/flow-first-ux/actions)
 
 ## Sources and boundaries
 

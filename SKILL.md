@@ -5,10 +5,13 @@ description: >-
 license: MIT
 metadata:
   author: ThinkPoint
+  publisher: ThinkPoint
   version: "3.1.0"
   standard: UX-001
 ---
 # Flow First UX
+
+An open Agent Skill by ThinkPoint.
 
 Correct workflows before beautiful interfaces. Respond in the user's language. The Turkish source in [references/ux-001-standard.tr.md](references/ux-001-standard.tr.md) is normative; [references/standard.en.md](references/standard.en.md) is the English operational companion. Read both relevant sections, not just this summary. Never claim ISO certification or WCAG compliance from this skill alone.
 
