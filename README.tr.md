@@ -12,6 +12,8 @@
 
 ## Kurulum
 
+Güncel Skills CLI için Node.js 22.20 veya üzeri gerekir. Önce `node --version` ile kontrol et.
+
 **macOS / Linux:**
 
 ```sh
@@ -62,4 +64,4 @@ Flow First UX, ThinkPoint'in yapay zekâ destekli yazılım geliştirme için do
 
 Gerçek Git kaynak özeti, gözden geçirilmiş envanter, durum/geçiş modeli ve yapılandırılmış test raporları zorunludur. Kaynak değiştiğinde eski kanıt geçersiz olur. Boş/atlanan/başarısız raporlar, eksik kapsam ve önceki teknik kapı eksikliği engeldir. Başarısız deneme açıkça yeni denemeyle ilişkilendirilir; geçmiş korunur. Önceki manifest yeniden hazırlanmalıdır; kendiliğinden PASS olmaz. UX-001'in normatif sürümü 3.1.0 olarak kalır. Gerçek ajan, cihaz ve kullanıcı deneyimi sonuçları henüz doğrulanmadı.
 
-CI ayrıca gerçek pytest rapor entegrasyonu ve sürümü sabitlenmiş skills CLI keşfini sınar. Skill'in gerçek ajan içinde uygulanması ayrı değerlendirmedir.
+CI ayrıca gerçek pytest rapor entegrasyonu ve sürümü sabitlenmiş skills CLI keşfini ve proje dizinine kurulumunu sınar. Skill'in gerçek ajan içinde uygulanması ayrı değerlendirmedir.

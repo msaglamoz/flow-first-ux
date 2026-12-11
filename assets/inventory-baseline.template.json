@@ -16,5 +16,6 @@
     "wcag": [],
     "state": []
   },
-  "wcag_exclusions": {}
+  "wcag_exclusions": {},
+  "empty_inventory_reasons": {}
 }

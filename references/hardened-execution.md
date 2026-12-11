@@ -4,7 +4,9 @@
 Run in a clean, authorized disposable test workspace, never production. The runner is not a sandbox: even with filtered environment variables, commands can read accessible files and use the network. Use OS/container isolation, restricted credentials and synthetic data. Review the test plan and commands first. Do not copy secrets into reports or evidence. Use Git repository root as --project, an existing commit, and untracked or external evidence directory separate from sources. Submodules and symlinked source entries are unsupported and block. Ignored files/dependency installations are not fingerprinted; track dependency lockfiles and record runtime versions/CI image. Use immutable, protected CI for stronger provenance.
 
 ## G0–G2
-Initialize a new manifest with --project . and --scope (optional fingerprint initialization), then run:
+Initialize a new manifest (select the real mode and scope):
+    python <skill>/scripts/init_manifest.py ux-evidence/manifest.json --mode prototype --project . --scope "actual scoped task"
+Then inspect the fingerprint:
     python <skill>/scripts/evidence_integrity.py . --evidence ux-evidence
 Use the returned revision fingerprint in manifest, plan, baseline and evidence. It binds actual Git HEAD and tracked/unignored working-tree bytes, including deletions/untracked additions. Recompute after any source or test change; never set revision to an invented value. Use an independent reviewer for high-risk or release inventory. Inventory and flow models are source-derived, not invented from the implementation under test. Review source, routes, UI, roles, data paths, runtime and all supported platforms; record reviewer, method and artifact SHA. Baseline items need id, source_path (exact Git-relative path) and source_sha256. Platform items also need profile (web, desktop, ios, android, terminal, pdf, excel, other). Plan inventory IDs must exactly match the baseline. For web account for every WCAG 2.2 A/AA criterion in inventory or reviewed wcag_exclusions with specific justification. The baseline is a review record, not automatic source completeness or authenticated independence.
 

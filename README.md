@@ -24,7 +24,7 @@ Extract the ZIP and copy the entire `flow-first-ux` directory into the appropria
 
 Start a new session after installation if necessary. Ask the agent to apply the skill to a scoped task. Verify that the skill is discovered and that evidence is recorded. For hosted Claude or ChatGPT, consult the host's skill/plugin packaging and upload requirements; this archive is a standalone skill, not a marketplace plugin.
 
-Install from the public repository:
+Install from the public repository (the current Skills CLI requires Node.js 22.20 or newer; check Node first):
 
 **macOS / Linux:**
 
@@ -104,4 +104,4 @@ The skill applies UX-001's own engineering rules. Third-party standards and guid
 
 The new runner needs a reviewed inventory baseline, flow model, current Git source fingerprint and real structured test reports. A previous manifest without those fields must be rebuilt; it is not silently migrated to PASS. The normative UX-001 standard remains 3.1.0. Run the package self-tests and inspect [CI](https://github.com/msaglamoz/flow-first-ux/actions). External agent/device/user evaluations remain pending; no certification or semantic guarantee is claimed.
 
-For source-bound plan scaffolding see the execution guide. CI also exercises an actual pytest integration and a pinned skills CLI discovery command; discovery is not external-agent invocation.
+For source-bound plan scaffolding see the execution guide. CI also exercises an actual pytest integration and a pinned skills CLI discovery and project-directory installation check; successful copying is not external-agent invocation.

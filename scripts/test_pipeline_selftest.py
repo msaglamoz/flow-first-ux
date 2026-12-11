@@ -141,4 +141,23 @@ class PipelineTests(unittest.TestCase):
     c={'report_format':'lighthouse-json','expected_tests':['performance'],'thresholds':{'performance':0.8}}
     self.assertEqual(verify_report(f,c),['performance']);c['thresholds']['performance']=0.95
     with self.assertRaises(ValueError):verify_report(f,c)
+ def test_scaffold_pending(self):
+    self.baseline['empty_inventory_reasons']=self.p['empty_inventory_reasons']
+    save(self.e/'inventory-baseline.json',self.baseline);save(self.e/'flow-model.json',self.flow)
+    args=[sys.executable,str(Path(__file__).with_name('scaffold_plan.py')),str(self.mf),'--project',str(self.project),'--risk','low','--risk-reason','synthetic fixture','--preparer','fixture-author']
+    r=subprocess.run(args,check=True,capture_output=True)
+    p=json.loads((self.e/'test-plan.json').read_text(encoding='utf-8'))
+    self.assertEqual(len(p['cases']),len(obligations(p,self.m)))
+    self.assertTrue(all(x['method']=='pending' for x in p['cases']))
+    self.assertTrue(check_plan(p,self.m))
+    self.assertNotEqual(subprocess.run(args,capture_output=True).returncode,0)
+ def test_init_manifest_snapshot(self):
+    path=self.e/'new-manifest.json'
+    args=[sys.executable,str(Path(__file__).with_name('init_manifest.py')),str(path),'--mode','prototype','--project',str(self.project),'--scope','fixture']
+    subprocess.run(args,check=True,capture_output=True)
+    m=json.loads(path.read_text(encoding='utf-8'));self.assertEqual(m['revision'],self.snap['revision']);self.assertTrue(all(x['status']=='BLOCKED' for x in m['gates'].values()))
+ def test_duplicate_event_guard(self):
+    e=dict(self.flow['tasks'][0]['transitions'][0],id='two')
+    self.flow['tasks'][0]['transitions'].append(e)
+    self.assertTrue(any('duplicate event/guard' in s for s in validate_flow(self.flow,self.p['inventory'])))
 if __name__=='__main__':unittest.main()

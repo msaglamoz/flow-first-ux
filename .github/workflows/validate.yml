@@ -55,8 +55,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify skill discovery with pinned CLI
+      - name: Verify skill discovery and actual project installation with pinned CLI
         run: |
           set -euo pipefail
-          npx --yes skills@1.10.1 add "$GITHUB_WORKSPACE/flow-first-ux" --list --no-telemetry --no-config | tee "$RUNNER_TEMP/skills-discovery.log"
-          grep -F 'flow-first-ux' "$RUNNER_TEMP/skills-discovery.log"
+          source="$GITHUB_WORKSPACE/flow-first-ux"
+          npx --yes skills@1.10.1 add "$source" --list --no-telemetry --no-config
+          mkdir "$RUNNER_TEMP/skill-install"
+          cd "$RUNNER_TEMP/skill-install"
+          npx --yes skills@1.10.1 add "$source" --skill flow-first-ux --agent claude-code codex antigravity --project --copy --yes --no-telemetry --no-config --no-lockfile --no-gitignore
+          for dir in .claude/skills .agents/skills; do
+            for file in SKILL.md references/rules.json scripts/test_pipeline.py references/hardened-execution.md; do
+              cmp "$source/$file" "$dir/flow-first-ux/$file"
+            done
+          done
