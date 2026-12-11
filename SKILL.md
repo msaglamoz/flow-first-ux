@@ -6,7 +6,7 @@ license: MIT
 metadata:
   author: ThinkPoint
   publisher: ThinkPoint
-  version: "3.2.1"
+  version: "3.2.2"
   standard: UX-001
 ---
 # Flow First UX
@@ -45,3 +45,7 @@ Create a source-derived inventory and complete test plan from [assets/test-plan.
 ## Hardened execution (v3.2)
 
 Read [references/hardened-execution.md](references/hardened-execution.md) and [references/platform-adapters.md](references/platform-adapters.md) before generating evidence. Use [the scaffold guide](references/hardened-execution.md) and actual Git working-tree snapshot from `scripts/evidence_integrity.py`; include independently reviewed inventory and the task/state/transition graph. Review all excluded WCAG criteria individually. Produce actual assertion source paths and nonempty machine-readable JUnit, TRX, axe or Lighthouse reports. The report validator rejects empty/skipped/failed reports, stale snapshots, uncovered declared entities and missing preceding technical gates. Bind each gate/rule PASS to an active report or review artifact. Explicitly supersede failed same-revision runs; preserve history. Re-run all gates on a changed snapshot unless a future reviewed incremental mechanism proves reuse safe. Manual/device/user checks and authenticated approvals remain required where applicable. The skill has no plan-controlled test execution capability. Do not bypass host permissions or run untrusted project commands. Obtain reports through the project's existing authorized workflow. Structural validation and report parsing cannot prove semantic correctness or inventory completeness on their own.
+
+## Open finding classification (v3.2.2)
+
+Every OPEN finding needs a unique id, description and explicit blocking_gate (G0–G6). Missing or invalid gate classification blocks every acceptance check; do not default to G6. Assign the earliest gate whose acceptance criteria the defect violates, not the stage where it was discovered. Critical safety/security/data integrity blockers must be marked severity=critical and blocking_gate=G0; a declared critical finding blocks immediately even if assigned a later gate. Do not misclassify a blocker to defer acceptance. Every open finding is displayed even when its gate is later than the current check. G6 rejects all open findings. CLOSED findings require actual revision-bound evidence. Severity is otherwise optional for legacy compatibility; the validator cannot infer the real impact from prose. Do not close or bulk-assign legacy findings without review.

@@ -4,7 +4,7 @@
 
 **ThinkPoint tarafından geliştirilen açık Agent Skill.**
 
-`UX-001 v3.1.0` · Skill `3.2.1` · MIT Lisansı · Değerlendirme sürümü
+`UX-001 v3.1.0` · Skill `3.2.2` · MIT Lisansı · Değerlendirme sürümü
 
 [English README](README.md)
 
@@ -69,3 +69,7 @@ CI ayrıca gerçek pytest rapor entegrasyonu ve sürümü sabitlenmiş skills CL
 ## Güvenlik güncellemesi 3.2.1
 
 Socket'in eski revizyonda işaretlediği plan kontrollü komut çalıştırma kaldırıldı. Testler yetkili proje araçları veya CI tarafından ayrı yürütülür; skill yalnızca raporları doğrular. Eski `method: command` planları ve kayıtlar yeniden hazırlanmalıdır. `method: report`, üretici ve harici yürütme metadata bilgisi gerekir. [Yeni kanıt sözleşmesi](references/hardened-execution.md). Harici güvenlik denetiminin geçtiği ancak yeni raporla doğrulanabilir.
+
+## Açık bulgu düzeltmesi 3.2.2
+
+Her OPEN bulguda benzersiz kimlik, açıklama ve geçerli `blocking_gate` (G0–G6) zorunludur. Eksik/geçersiz sınıflandırma tüm kabul kontrollerini engeller. Bulgunun bulunduğu değil, ihlal ettiği en erken kapıyı seçin. Kritik güvenlik, emniyet ve veri bütünlüğü bulgularını `severity: critical`, `blocking_gate: G0` ile işaretleyin; yanlışlıkla sonraki kapıya atanmış kritik bulgu da hemen engeldir. Sonraki kapı bulguları görünür kalır; G6 tüm açık bulguları engeller. Kapalı bulgu gerçek revizyona bağlı kanıt gerektirir. Kritik dışı severity alanı eski kayıt uyumu için isteğe bağlıdır; sistem metinden gerçek etkiyi kendiliğinden anlayamaz. Eski bulguları topluca G6 olarak atamayın veya kanıtsız kapatmayın.
