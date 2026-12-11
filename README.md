@@ -1,0 +1,62 @@
+# Flow First UX — UX-001 v3.1.0
+
+Correct workflows before beautiful interfaces. A portable Agent Skill for product discovery, workflow engineering, interaction design, accessibility and evidence-based acceptance.
+
+**Release status:** public evaluation candidate. External agent evaluations are pending. This is not an ISO certification or WCAG conformity certificate.
+
+[Türkçe README](README.tr.md)
+
+## Install
+
+Extract the ZIP and copy the entire `flow-first-ux` directory into the appropriate skills folder. Do not rename it or move `SKILL.md` out of the directory. Python 3.9+ is required for optional local validation scripts; they use only the standard library.
+
+| Host | Project folder | Personal folder | Invoke |
+|---|---|---|---|
+| Antigravity | `.agents/skills/` | `~/.gemini/config/skills/` | `/flow-first-ux` |
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` | `/flow-first-ux` |
+| Codex | `.agents/skills/` | `~/.agents/skills/` | `$flow-first-ux` |
+
+Start a new session after installation if necessary. Ask the agent to apply the skill to a scoped task. Verify that the skill is discovered and that evidence is recorded. For hosted Claude or ChatGPT, consult the host's skill/plugin packaging and upload requirements; this archive is a standalone skill, not a marketplace plugin.
+
+Once the public repository is available, users can also try `npx skills add msaglamoz/flow-first-ux`; platform discovery and installation must be verified on the target host.
+
+## Local verification
+
+From the skill directory:
+
+```sh
+python scripts/validate_skill.py
+python scripts/test_validator.py
+python scripts/test_pipeline_selftest.py
+```
+
+From a project, initialize a manifest (replace the skill path with its installed location):
+
+```sh
+python path/to/flow-first-ux/scripts/init_manifest.py ux-evidence/manifest.json --mode prototype
+python path/to/flow-first-ux/scripts/validate_gates.py ux-evidence/manifest.json --through G0
+```
+
+A new manifest intentionally fails until evidence is entered. Use `assets/workbook.md` for gate records. Use `scripts/hash_evidence.py` to calculate a file's SHA-256 digest. Only actual observations and executed tests may be accepted as evidence. A passing structural validator does not prove that claims are true.
+
+For CI, run the gate validator against the versioned manifest with `--through G6`; require this check and independent review in branch protection. Do not commit personal data or confidential evidence. This repository includes a GitHub Actions workflow for its own package tests. It does not automatically configure downstream projects or enforce branch protection. Protect the validator and review rules from unauthorized modifications.
+
+## Contents
+
+- `SKILL.md`: concise instructions and triggering metadata.
+- `references/`: Turkish normative source, English operational companion, gate contract and 91-rule index.
+- `assets/`: evidence workbook and manifest template.
+- `scripts/`: local format check, manifest initialization, hashing, gate validator and regression tests.
+- `evals/`: 15 comparative evaluation scenarios; external agent runs pending.
+
+## Sources and boundaries
+
+- https://agentskills.io/specification
+- https://antigravity.google/docs/skills/
+- https://code.claude.com/docs/en/skills
+- https://learn.chatgpt.com/docs/build-skills
+
+The skill applies UX-001's own engineering rules. Third-party standards and guidance are referenced, not licensed or certified by this package. The original skill and its documentation are released under the MIT License (see LICENSE in the repository). Third-party standards remain subject to their respective terms.
+
+## v3.1 execution overlay
+91 rules, risk classification, privacy and human gate approval. See `references/test-execution.md` for the mandatory executable coverage plan and `scripts/test_pipeline.py plan/run/check`. Run only reviewed commands in a safe test workspace. Manual/device/user tests and authenticated human approval remain external. The structural validator and execution checker are both required, neither certifies semantic correctness.

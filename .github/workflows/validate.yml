@@ -1,0 +1,29 @@
+name: Skill validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.9', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: flow-first-ux
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Validate skill and rule index
+        working-directory: flow-first-ux
+        run: python scripts/validate_skill.py
+      - name: Test gate validator
+        working-directory: flow-first-ux
+        run: python scripts/test_validator.py
+      - name: Test execution pipeline
+        working-directory: flow-first-ux
+        run: python scripts/test_pipeline_selftest.py

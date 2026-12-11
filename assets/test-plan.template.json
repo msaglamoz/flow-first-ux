@@ -1,0 +1,19 @@
+{
+  "revision": "",
+  "mode": "prototype",
+  "risk": "",
+  "risk_reason": "",
+  "preparer": "",
+  "inventory_source": "",
+  "inventory": {
+    "task": [],
+    "transition": [],
+    "screen": [],
+    "action": [],
+    "component": [],
+    "platform": [],
+    "wcag": []
+  },
+  "empty_inventory_reasons": {},
+  "cases": []
+}

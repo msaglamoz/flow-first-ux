@@ -1,0 +1,468 @@
+{
+  "standard": "UX-001",
+  "version": "3.1.0",
+  "mode": "prototype",
+  "revision": "",
+  "scope": "",
+  "gates": {
+    "G0": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "G1": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "G2": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "G3": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "G4": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "G5": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "G6": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    }
+  },
+  "rules": {
+    "A11Y-01": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "A11Y-02": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "A11Y-03": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "A11Y-04": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "A11Y-05": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "A11Y-06": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "A11Y-07": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "CORE-01": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "DATA-01": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "DATA-02": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "DATA-03": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "DATA-04": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "DATA-05": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "DOC-01": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "DOC-02": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "DOC-03": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "FLOW-01": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "FLOW-02": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "FLOW-03": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "FLOW-04": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "FLOW-05": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "FLOW-06": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "FLOW-07": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "FLOW-08": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "FLOW-09": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "GOV-01": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "GOV-02": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "GOV-03": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-01": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-02": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-03": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-04": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-05": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-06": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-07": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-08": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-09": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-10": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-11": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-12": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-13": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-14": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-15": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-16": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-17": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-18": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-19": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-20": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-21": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-22": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-23": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-24": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-25": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-26": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PF-27": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PLAT-01": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "PLAT-02": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "QG-01": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "QG-02": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "QG-03": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "QG-04": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "QG-05": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "QG-06": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "QG-07": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "QG-08": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "RES-01": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "RES-02": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "RES-03": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "UI-01": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "UI-02": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "UI-03": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "UI-04": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "UI-05": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "UI-06": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "UI-07": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "UI-08": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "UI-09": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "UI-10": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "VIS-01": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "VIS-02": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "VIS-03": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "VIS-04": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    },
+    "VIS-05": {
+      "status": "BLOCKED",
+      "reason": "Not verified",
+      "evidence": []
+    }
+  },
+  "findings": [],
+  "review": {
+    "kind": "pending",
+    "reviewer": "",
+    "limitations": ""
+  },
+  "release_authorization": null
+}
