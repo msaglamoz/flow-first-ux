@@ -4,7 +4,7 @@
 
 **An open Agent Skill by ThinkPoint.**
 
-`UX-001 v3.1.0` · Skill `3.2.1` · MIT License · Evaluation release
+`UX-001 v3.1.0` · Skill `3.2.2` · MIT License · Evaluation release
 
 Correct workflows before beautiful interfaces. A portable Agent Skill for product discovery, workflow engineering, interaction design, accessibility and evidence-based acceptance.
 
@@ -109,3 +109,7 @@ For source-bound plan scaffolding see the execution guide. CI also exercises an 
 ## Security update 3.2.1
 
 Removes plan-controlled command execution identified in the Socket review of an older revision. Plans now use `method: report`, with a producer and external execution metadata. The skill prepares destinations and validates reports without launching project tools. See [external evidence contract](references/hardened-execution.md). Rebuild legacy plans/receipts; no security-scan pass is claimed until independently confirmed.
+
+## Finding acceptance fix 3.2.2
+
+Every OPEN finding needs a unique id, description and explicit blocking_gate (G0–G6). Missing or invalid gate classification blocks every acceptance check; do not default to G6. Assign the earliest gate whose acceptance criteria the defect violates, not the stage where it was discovered. Critical safety/security/data integrity blockers must be marked severity=critical and blocking_gate=G0; a declared critical finding blocks immediately even if assigned a later gate. Do not misclassify a blocker to defer acceptance. Every open finding is displayed even when its gate is later than the current check. G6 rejects all open findings. CLOSED findings require actual revision-bound evidence. Severity is otherwise optional for legacy compatibility; the validator cannot infer the real impact from prose. Do not close or bulk-assign legacy findings without review.

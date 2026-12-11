@@ -187,4 +187,13 @@ class PipelineTests(unittest.TestCase):
     (out/entry['report']).write_text('<testsuite><testcase classname="fixture" name="test"/></testsuite>',encoding='utf-8')
     self.meta(out,entry,0);m=json.loads((out/entry['metadata']).read_text());m['run_id']='wrong';save(out/entry['metadata'],m)
     self.assertNotEqual(collect(self.pf,self.mf,self.project,out,'G0')[0]['status'],'PASS')
+ def test_unclassified_finding_blocks_pipeline(self):
+    self.run_gate()
+    self.m['findings']=[{'id':'F1','status':'OPEN','description':'Unclassified defect'}];self.write()
+    self.assertTrue(any('valid blocking_gate required' in e for e in self.check_gate()))
+    with self.assertRaisesRegex(ValueError,'Previous technical gate blocked'):self.run_gate('G1')
+ def test_future_finding_blocks_at_boundary(self):
+    self.m['findings']=[{'id':'F1','status':'OPEN','description':'Later defect','blocking_gate':'G1'}];self.write()
+    self.run_gate('G0');self.assertEqual(self.check_gate('G0'),[])
+    self.run_gate('G1');self.assertTrue(any('unresolved finding' in e for e in self.check_gate('G1')))
 if __name__=='__main__':unittest.main()

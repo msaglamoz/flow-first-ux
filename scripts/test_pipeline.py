@@ -4,7 +4,7 @@ import argparse, hashlib, json, re, sys, time
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 from evidence_integrity import snapshot, verify_inventory, verify_report, inside
-from validate_gates import validate
+from validate_gates import validate, finding_notices
 RULES=json.loads((Path(__file__).resolve().parents[1]/'references/rules.json').read_text())
 GATES=[f'G{i}' for i in range(7)]
 CHECKS={'task':('end-to-end','negative'), 'transition':('success','guard','error','cancel','retry','late-duplicate'), 'screen':('render','states','accessibility'), 'action':('behavior','availability','data-feedback-focus'), 'component':('states','accessibility'), 'state':('render','behavior','accessibility'), 'platform':('native-layout','accessibility'), 'wcag':('criterion',)}
@@ -218,6 +218,7 @@ def main():
     ap.add_argument('action',choices=['plan','begin','collect','check']);ap.add_argument('plan',type=Path);ap.add_argument('manifest',type=Path)
     ap.add_argument('--results',type=Path,default=Path('ux-evidence/results'));ap.add_argument('--project',type=Path,default=Path.cwd());ap.add_argument('--gate',choices=GATES,default='G6');ap.add_argument('--run-id');ap.add_argument('--supersedes',action='append',default=[]);ap.add_argument('--approval',action='store_true');a=ap.parse_args()
     try:
+        for notice in finding_notices(load(a.manifest),a.gate):print('FINDING: '+notice)
         if a.action=='plan':inputs(a.plan,a.manifest,a.project);errs=[]
         elif a.action in ('begin','collect'):
             if not a.run_id or not ID.fullmatch(a.run_id):raise ValueError('Unique --run-id required')
