@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Run trusted project test commands and check declared gate/rule/entity coverage.
-Only execute a reviewed plan in an authorized test workspace. Not a semantic oracle.
-"""
-import argparse, hashlib, json, os, re, subprocess, sys, time
+"""Validate externally produced test reports. No plan-controlled execution."""
+import argparse, hashlib, json, re, sys, time
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
-from evidence_integrity import snapshot, verify_inventory, verify_report, safe_env, inside
+from evidence_integrity import snapshot, verify_inventory, verify_report, inside
 from validate_gates import validate
 RULES=json.loads((Path(__file__).resolve().parents[1]/'references/rules.json').read_text())
 GATES=[f'G{i}' for i in range(7)]
@@ -46,10 +44,11 @@ def check_plan(plan,manifest):
         label=c['id'];targets=c['covers'];req(bool(targets) and set(targets)<=set(ob),label+': invalid coverage')
         req(c.get('gate') in GATES,label+': invalid gate')
         req(all(ob.get(t)==c.get('gate') for t in targets),label+': coverage assigned to wrong gate')
-        req(c.get('method') in ('command','manual','review','na'),label+': invalid method')
+        req(c.get('method') in ('report','manual','review','na'),label+': invalid method')
         for k in ('source','scenario','expected'):req(validstr(c.get(k)),label+': missing '+k)
-        if c.get('method')=='command':
-            req(isinstance(c.get('argv'),list) and bool(c['argv']) and all(validstr(x) for x in c['argv']),label+': argv missing')
+        req(not any(k in c for k in ('argv','command','shell','script','executable')),label+': executable fields prohibited')
+        if c.get('method')=='report':
+            req(validstr(c.get('producer')),label+': external test producer required')
             req(validstr(c.get('assertion')),label+': assertion description missing')
             req(validstr(c.get('assertion_path')) and isinstance(c.get('assertion_line'),int) and c['assertion_line']>0,label+': actual assertion file/line required')
             req(c.get('report_format') in ('junit','trx','axe-json','lighthouse-json'),label+': structured report format required')
@@ -66,11 +65,11 @@ def check_plan(plan,manifest):
         for rule in ('QG-01','QG-02','QG-04','QG-06','QG-07','QG-08'):
             if rule not in ob:continue
             relevant=[c for c in cases if rule in c['covers']]
-            req(any(c['method']=='manual' or (c['method']=='command' and c.get('kind')=='real') for c in relevant),rule+': real verification required')
+            req(any(c['method']=='manual' or (c['method']=='report' and c.get('kind')=='real') for c in relevant),rule+': real verification required')
         for rule in ('QG-04','QG-07'):
             req(any(rule in c['covers'] and c['method']=='manual' for c in cases),rule+': manual/user/device check required')
         if any(x.get('profile')=='web' for x in inv['platform']):
-            req(any('QG-04' in c['covers'] and c['method']=='command' and c.get('kind')=='real' for c in cases),'QG-04: web requires automated accessibility testing as well')
+            req(any('QG-04' in c['covers'] and c['method']=='report' and c.get('kind')=='real' for c in cases),'QG-04: web requires automated accessibility testing as well')
     return errs
 
 def inputs(planfile,manifestfile,project):
@@ -82,67 +81,94 @@ def inputs(planfile,manifestfile,project):
     if plan['revision']!=snap['revision']:raise ValueError('Declared revision differs from current source snapshot')
     verify_inventory(plan,project.resolve(),evidence,snap)
     for c in plan['cases']:
-        if c['method']!='command':continue
+        if c['method']!='report':continue
         path=c['assertion_path']
         if path not in snap['files'] or snap['files'][path]=='DELETED':raise ValueError(c['id']+': assertion file not in source snapshot')
         lines=inside(project.resolve(),path).read_text(encoding='utf-8').splitlines()
         if c['assertion_line']>len(lines) or not lines[c['assertion_line']-1].strip():raise ValueError(c['id']+': assertion line missing')
     return plan,m,snap
 
-def run(planfile,manifestfile,project,out,gate,supersedes=()):
+def report_name(c):
+    return c['id']+('.json' if c['report_format'].endswith('-json') else '.xml')
+
+def begin(planfile,manifestfile,project,out,gate,supersedes=()):
     plan,m,snap=inputs(planfile,manifestfile,project)
-    if not out.resolve().is_relative_to(manifestfile.resolve().parent):raise ValueError('Results must be inside evidence folder')
-    idx=int(gate[1])
-    if idx:
-        prior=check(planfile,manifestfile,out.parent,GATES[idx-1],project=project)
+    if not out.resolve().is_relative_to(manifestfile.resolve().parent) or out.is_symlink() or not ID.fullmatch(out.name):raise ValueError('Invalid run directory')
+    if int(gate[1]):
+        prior=check(planfile,manifestfile,out.parent,GATES[int(gate[1])-1],project=project)
         if prior:raise ValueError('Previous technical gate blocked:\n'+'\n'.join(prior))
     if len(set(supersedes))!=len(supersedes) or not all(ID.fullmatch(x) for x in supersedes):raise ValueError('Invalid superseded run IDs')
     for old in supersedes:
-        prior=load(out.parent/old/'run.json')
+        prior=load(inside(out.parent,old+'/run.json'))
         if prior.get('gate')!=gate or prior.get('plan_sha256')!=digest(planfile) or prior.get('revision')!=snap['revision']:raise ValueError('Supersession must target same gate, plan and snapshot')
-    out.mkdir(parents=True,exist_ok=False); rows=[]
+    out.mkdir(parents=True,exist_ok=False)
+    save(out/'begin.json',{'schema':2,'revision':snap['revision'],'snapshot':snap,'plan_sha256':digest(planfile),'gate':gate,'run_id':out.name,'created_ns':time.time_ns(),'supersedes':list(supersedes)})
+    return [{'id':c['id'],'report':report_name(c),'metadata':c['id']+'.meta.json'} for c in plan['cases'] if c['gate']==gate and c['method']=='report']
+
+def validate_metadata(info,header,case):
+    if any(info.get(k)!=header.get(k) for k in ('revision','plan_sha256','run_id')) or info.get('test_id')!=case['id']:raise ValueError('External metadata does not match this run')
+    if info.get('producer')!=case['producer'] or not all(validstr(info.get(k)) for k in ('environment','execution_reference')):raise ValueError('External execution provenance required')
+    if type(info.get('exit_code')) is not int or info['exit_code']!=0:raise ValueError('External test process did not succeed')
+
+def collect(planfile,manifestfile,project,out,gate):
+    plan,m,snap=inputs(planfile,manifestfile,project)
+    if not out.resolve().is_relative_to(manifestfile.resolve().parent) or out.is_symlink() or not ID.fullmatch(out.name):raise ValueError('Invalid run directory')
+    if (out/'run.json').exists() or (out/'run.json').is_symlink():raise ValueError('Run already collected; use a new run')
+    header=load(inside(out,'begin.json'))
+    if header.get('schema')!=2 or header.get('snapshot')!=snap or header.get('revision')!=snap['revision'] or header.get('plan_sha256')!=digest(planfile) or header.get('gate')!=gate or header.get('run_id')!=out.name:raise ValueError('Run start does not match current source/plan/gate')
+    if int(gate[1]) and check(planfile,manifestfile,out.parent,GATES[int(gate[1])-1],project=project):raise ValueError('Previous technical gate blocked')
+    rows=[]
     for c in plan['cases']:
-        if c['gate']!=gate or c['method']!='command':continue
-        log=out/(c['id']+'.log'); report=out/(c['id']+('.json' if c['report_format'].endswith('-json') else '.xml')); start=time.time(); code=None; tests=[]; error=''
+        if c['gate']!=gate or c['method']!='report':continue
+        report=out/report_name(c);meta=out/(c['id']+'.meta.json')
+        code=None;tests=[];error='';rh=None;mh=None
         try:
-            with log.open('wb') as f:
-                proc=subprocess.run(c['argv'],cwd=project,env=safe_env(report),stdout=f,stderr=subprocess.STDOUT,timeout=min(3600,max(1,int(c.get('timeout',120)))),shell=False,check=False)
-            code=proc.returncode
-            if code!=0:raise ValueError('Nonzero test process exit')
-            tests=verify_report(report,c)
-            if snapshot(project,manifestfile.resolve().parent)!=snap:raise ValueError('Source changed during test execution')
-            status='PASS'
-        except (OSError,ValueError,ParseError,subprocess.SubprocessError) as ex:
-            error=str(ex); status='FAIL' if code is not None else 'BLOCKED'
-            with log.open('ab') as f:f.write(('\n'+error).encode())
-        rows.append({'id':c['id'],'status':status,'exit_code':code,'argv':c['argv'],'duration_seconds':round(time.time()-start,3),'log':log.name,'sha256':digest(log),'report':report.name,'report_sha256':digest(report) if report.is_file() and not report.is_symlink() else None,'tests':tests,'error':error})
-    save(out/'run.json',{'revision':snap['revision'],'snapshot':snap,'plan_sha256':digest(planfile),'gate':gate,'run_id':out.name,'created_ns':time.time_ns(),'supersedes':list(supersedes),'environment':{'platform':sys.platform,'python':sys.version},'tests':rows})
+            if report.is_symlink() or meta.is_symlink():raise ValueError('Symlink reports prohibited')
+            if not meta.is_file() or meta.stat().st_size>65536:raise ValueError('Missing or oversized external metadata')
+            if not report.is_file() or meta.stat().st_mtime_ns<header['created_ns'] or report.stat().st_mtime_ns<header['created_ns']:raise ValueError('Missing or stale external report/metadata')
+            info=load(meta);mh=digest(meta);code=info.get('exit_code')
+            validate_metadata(info,header,c)
+            tests=verify_report(report,c);rh=digest(report);status='PASS'
+        except (OSError,ValueError,KeyError,TypeError,ParseError) as ex:
+            error=str(ex);status='FAIL' if code is not None else 'BLOCKED'
+        rows.append({'id':c['id'],'status':status,'exit_code':code,'report':report.name,'report_sha256':rh,'metadata':meta.name,'metadata_sha256':mh,'tests':tests,'error':error})
+    if snapshot(project,manifestfile.resolve().parent)!=snap:raise ValueError('Source changed during collection')
+    result=dict(header,tests=rows,collected_ns=time.time_ns(),begin_sha256=digest(out/'begin.json'))
+    with (out/'run.json').open('x',encoding='utf-8') as f:json.dump(result,f,indent=2,ensure_ascii=False);f.write('\n')
     return rows
 
 def check(planfile,manifestfile,results,through,approval=False,project=Path.cwd()):
     try:p,m,snap=inputs(planfile,manifestfile,project)
-    except (OSError,ValueError,KeyError,TypeError,AttributeError,subprocess.SubprocessError) as e:return [str(e)]
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,RuntimeError) as e:return [str(e)]
     errs=validate(m,manifestfile.resolve().parent,through);pd=digest(planfile);runs={};receipts={};receipt_artifacts={};passed_artifacts={}
     if not results.resolve().is_relative_to(manifestfile.resolve().parent):return errs+['Results must be inside evidence folder']
     limit=int(through[1]);cases={c['id']:c for c in p['cases']}
+    for pending in sorted(results.glob('*/begin.json')):
+        try:
+            h=load(pending)
+            if h.get('plan_sha256')==pd and h.get('revision')==snap['revision'] and h.get('gate') in GATES and int(h['gate'][1])<=limit and not (pending.parent/'run.json').is_file():errs.append('Uncollected run: '+pending.parent.name)
+        except (OSError,ValueError,TypeError) as e:errs.append(str(e))
     for f in sorted(results.glob('*/run.json')):
         try:
             receipt=load(f)
             if receipt.get('plan_sha256')!=pd or receipt.get('revision')!=snap['revision']:continue
             rid=receipt['run_id']
-            if rid!=f.parent.name or not ID.fullmatch(rid) or rid in runs or receipt['gate'] not in GATES or not isinstance(receipt['created_ns'],int) or receipt['snapshot']!=snap:
+            if receipt.get('schema')!=2 or f.is_symlink() or rid!=f.parent.name or not ID.fullmatch(rid) or rid in runs or receipt['gate'] not in GATES or not isinstance(receipt['created_ns'],int) or receipt['snapshot']!=snap:
                 raise ValueError('Invalid run identity or snapshot')
             if int(receipt['gate'][1])>limit:continue
-            expected={c['id'] for c in cases.values() if c['gate']==receipt['gate'] and c['method']=='command'}
+            begin_path=inside(f.parent,'begin.json'); header=load(begin_path)
+            if digest(begin_path)!=receipt.get('begin_sha256') or any(receipt.get(k)!=v for k,v in header.items()):raise ValueError('Run start receipt mismatch')
+            expected={c['id'] for c in cases.values() if c['gate']==receipt['gate'] and c['method']=='report'}
             rows=receipt['tests']
             if len(rows)!=len(expected) or {row['id'] for row in rows}!=expected:raise ValueError('Run receipt test set mismatch')
             for row in rows:
-                c=cases[row['id']]; path=inside(f.parent,row['log'])
-                if row['argv']!=c['argv'] or digest(path)!=row['sha256']:raise ValueError('Invalid command receipt '+row['id'])
+                c=cases[row['id']]
+                if row['report']!=report_name(c) or row['metadata']!=c['id']+'.meta.json':raise ValueError('Invalid report receipt paths')
                 passed=row['status']=='PASS' and row['exit_code']==0
                 if passed:
-                    report=inside(f.parent,row['report'])
-                    if digest(report)!=row['report_sha256'] or verify_report(report,c)!=row['tests']:raise ValueError('Invalid report receipt '+row['id'])
+                    report=inside(f.parent,row['report']); meta=inside(f.parent,row['metadata'])
+                    if (f.parent/row['report']).is_symlink() or (f.parent/row['metadata']).is_symlink() or digest(meta)!=row['metadata_sha256'] or digest(report)!=row['report_sha256'] or verify_report(report,c)!=row['tests']:raise ValueError('Invalid report receipt '+row['id'])
+                    validate_metadata(load(meta),receipt,c)
                 receipts.setdefault(row['id'],{})[rid]=passed
                 if passed:receipt_artifacts.setdefault(row['id'],{})[rid]=report
             runs[rid]=receipt
@@ -158,7 +184,7 @@ def check(planfile,manifestfile,results,through,approval=False,project=Path.cwd(
     for c in cases.values():
         if int(c['gate'][1])>limit:continue
         if c['method']=='na':continue
-        if c['method']=='command':
+        if c['method']=='report':
             active={k:v for k,v in receipts.get(c['id'],{}).items() if k not in superseded}
             if not active or not all(active.values()):errs.append(c['id']+': missing or failed active execution receipt')
             else:passed_artifacts[c['id']]={receipt_artifacts[c['id']][rid] for rid in active}
@@ -188,13 +214,18 @@ def check(planfile,manifestfile,results,through,approval=False,project=Path.cwd(
     return errs
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('action',choices=['plan','run','check']);ap.add_argument('plan',type=Path);ap.add_argument('manifest',type=Path);ap.add_argument('--results',type=Path,default=Path('ux-evidence/results'));ap.add_argument('--project',type=Path,default=Path.cwd());ap.add_argument('--gate',choices=GATES,default='G6');ap.add_argument('--run-id');ap.add_argument('--supersedes',action='append',default=[]);ap.add_argument('--approval',action='store_true');ap.add_argument('--execute-reviewed-plan',action='store_true');a=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('action',choices=['plan','begin','collect','check']);ap.add_argument('plan',type=Path);ap.add_argument('manifest',type=Path)
+    ap.add_argument('--results',type=Path,default=Path('ux-evidence/results'));ap.add_argument('--project',type=Path,default=Path.cwd());ap.add_argument('--gate',choices=GATES,default='G6');ap.add_argument('--run-id');ap.add_argument('--supersedes',action='append',default=[]);ap.add_argument('--approval',action='store_true');a=ap.parse_args()
     try:
         if a.action=='plan':inputs(a.plan,a.manifest,a.project);errs=[]
-        elif a.action=='run':
-            if not a.execute_reviewed_plan or not a.run_id or not ID.fullmatch(a.run_id):raise ValueError('Explicit --execute-reviewed-plan and unique --run-id required; review all commands first')
-            rows=run(a.plan,a.manifest,a.project,a.results/a.run_id,a.gate,a.supersedes);errs=[r['id']+': '+r['status'] for r in rows if r['status']!='PASS'];print(f'Executed {len(rows)} command tests; manual and review tests remain separate.')
+        elif a.action in ('begin','collect'):
+            if not a.run_id or not ID.fullmatch(a.run_id):raise ValueError('Unique --run-id required')
+            if a.action=='begin':
+                rows=begin(a.plan,a.manifest,a.project,a.results/a.run_id,a.gate,a.supersedes);errs=[];print(json.dumps(rows,indent=2));print('Prepared report destinations; no tests executed.')
+            else:
+                rows=collect(a.plan,a.manifest,a.project,a.results/a.run_id,a.gate);errs=[r['id']+': '+r['status'] for r in rows if r['status']!='PASS'];print(f'Collected {len(rows)} external reports; no tests executed by this utility.')
         else:errs=check(a.plan,a.manifest,a.results,a.gate,a.approval,a.project)
-    except (OSError,ValueError,KeyError,TypeError,AttributeError,subprocess.SubprocessError,ParseError) as e:errs=[str(e)]
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,RuntimeError,ParseError) as e:errs=[str(e)]
     print('\n'.join('BLOCK: '+e for e in errs) if errs else 'CHECK PASSED for declared scope; not semantic certification or authenticated approval.');return bool(errs)
 if __name__=='__main__':sys.exit(main())
