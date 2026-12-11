@@ -52,7 +52,7 @@ Bu paket değerlendirme sürümüdür. Gerçek Antigravity, Claude ve Codex kar�
 
 ## v3.1: gerçek test yürütme ve onay ayrımı
 
-91 kural; risk sınıfı, kişisel/biyometrik veri ve insan onayı. `references/test-execution.md` yürütme sözleşmesi; `assets/test-plan.template.json` plan şablonu. `scripts/test_pipeline.py plan/begin/collect/check` proje testlerini çalıştırır, çıktı özeti ve kapsamı denetler. `validate_gates.py` ile birlikte çalıştırılır. Gerçek cihaz, ekran okuyucu, insan kullanılabilirlik testi ve insan onayı otomatik olarak uydurulamaz; eksikse engel kalır. Test planı kapsamının ve test kodunun doğruluğu bağımsız denetim gerektirir. Yalnızca gözden geçirilmiş ve yetkilendirilmiş test komutlarını çalıştır; üretim veya gerçek kişisel veri üzerinde çalıştırma.
+91 kural; risk sınıfı, kişisel/biyometrik veri ve insan onayı. `references/test-execution.md` yürütme sözleşmesi; `assets/test-plan.template.json` plan şablonu. `scripts/test_pipeline.py plan/begin/collect/check` proje araçlarının ayrı olarak ürettiği test raporlarını, kaynak revizyonunu ve kapsamı denetler. `validate_gates.py` ile birlikte çalıştırılır. Gerçek cihaz, ekran okuyucu, insan kullanılabilirlik testi ve insan onayı otomatik olarak uydurulamaz; eksikse engel kalır. Test planı kapsamının ve test kodunun doğruluğu bağımsız denetim gerektirir. Proje testlerini ayrı, yetkili ve izole bir proje iş akışında yürüt; üretim veya gerçek kişisel veri kullanma.
 
 ## ThinkPoint hakkında
 
