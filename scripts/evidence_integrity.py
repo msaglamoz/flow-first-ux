@@ -26,7 +26,8 @@ def snapshot(project,evidence):
     head=git(project,'rev-parse','HEAD').decode().strip()
     if git(project,'ls-files','--stage','-z').startswith(b'160000 ') or b'\x00160000 ' in git(project,'ls-files','--stage','-z'):
         raise ValueError("Git submodules require separate verified snapshots; not supported by this runner")
-    names=set(git(project,'ls-files','-z','--cached','--others','--exclude-standard').split(b'\0'))
+    tracked=set(git(project,'ls-files','-z','--cached').split(b'\0'))
+    names=tracked|set(git(project,'ls-files','-z','--others','--exclude-standard').split(b'\0'))
     files={}
     for raw in sorted(names):
         if not raw: continue
@@ -35,7 +36,7 @@ def snapshot(project,evidence):
             raise ValueError("Unsupported symlink or escaping source: "+name)
         if p.resolve().is_relative_to(evidence):
             # Evidence must not hide tracked or application source files.
-            if raw in set(git(project,'ls-files','-z','--cached').split(b'\0')):
+            if raw in tracked:
                 raise ValueError("Keep evidence untracked or outside the source repository")
             continue
         if p.is_file(): files[name]=digest(p)

@@ -9,7 +9,7 @@ from evidence_integrity import snapshot, verify_inventory, verify_report, safe_e
 from validate_gates import validate
 RULES=json.loads((Path(__file__).resolve().parents[1]/'references/rules.json').read_text())
 GATES=[f'G{i}' for i in range(7)]
-CHECKS={'task':('end-to-end','negative'), 'transition':('success','guard','error','cancel','retry','late-duplicate'), 'screen':('render','states','accessibility'), 'action':('behavior','availability','data-feedback-focus'), 'component':('states','accessibility'), 'platform':('native-layout','accessibility'), 'wcag':('criterion',)}
+CHECKS={'task':('end-to-end','negative'), 'transition':('success','guard','error','cancel','retry','late-duplicate'), 'screen':('render','states','accessibility'), 'action':('behavior','availability','data-feedback-focus'), 'component':('states','accessibility'), 'state':('render','behavior','accessibility'), 'platform':('native-layout','accessibility'), 'wcag':('criterion',)}
 ID=re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$')
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def load(path):return json.loads(path.read_text(encoding='utf-8'))
@@ -59,9 +59,18 @@ def check_plan(plan,manifest):
             if plan['mode']=='release' and any(':' in t for t in targets):req(c.get('kind')=='real',label+': release runtime commands require real environment')
         if c.get('method')=='review':req(not any(':' in t for t in targets),label+': runtime coverage cannot be review-only')
         if c.get('method')=='na':req(all(':' in t for t in targets) and validstr(c.get('reason')),label+': N/A requires specific scenario rationale; gate/rule cannot be waived here')
-        if c.get('method')=='na':req(not any(t.startswith(('task:','screen:','action:','component:','platform:','wcag:')) or t.endswith((':success',':guard')) for t in targets),label+': core entity test cannot be N/A')
+        if c.get('method')=='na':req(not any(t.startswith(('task:','screen:','action:','component:','state:','platform:','wcag:')) or t.endswith((':success',':guard')) for t in targets),label+': core entity test cannot be N/A')
         covered.update(targets)
     req(covered==set(ob),'uncovered obligations: '+', '.join(sorted(set(ob)-covered)))
+    if plan['mode']=='release':
+        for rule in ('QG-01','QG-02','QG-04','QG-06','QG-07','QG-08'):
+            if rule not in ob:continue
+            relevant=[c for c in cases if rule in c['covers']]
+            req(any(c['method']=='manual' or (c['method']=='command' and c.get('kind')=='real') for c in relevant),rule+': real verification required')
+        for rule in ('QG-04','QG-07'):
+            req(any(rule in c['covers'] and c['method']=='manual' for c in cases),rule+': manual/user/device check required')
+        if any(x.get('profile')=='web' for x in inv['platform']):
+            req(any('QG-04' in c['covers'] and c['method']=='command' and c.get('kind')=='real' for c in cases),'QG-04: web requires automated accessibility testing as well')
     return errs
 
 def inputs(planfile,manifestfile,project):

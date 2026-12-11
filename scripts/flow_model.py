@@ -7,10 +7,10 @@ def validate_flow(model,inventory):
         if not ok:errors.append(msg)
     tasks=model.get('tasks',[])
     req(len(tasks)==len({t['id'] for t in tasks}) and {t['id'] for t in tasks}=={t['id'] for t in inventory['task']},'Flow/task inventory mismatch')
-    all_edges=[]
+    all_edges=[]; all_states=[]
     for task in tasks:
         tid=task['id']; states=task['states']; edges=task['transitions']; all_edges.extend(e['id'] for e in edges)
-        by={s['id']:s for s in states}; initial=task.get('initial')
+        by={s['id']:s for s in states}; initial=task.get('initial'); all_states.extend(by)
         req(len(by)==len(states) and initial in by,tid+': invalid states/initial')
         finals={s['id'] for s in states if s.get('terminal') in ('success','failure','cancelled')}
         success={s['id'] for s in states if s.get('terminal')=='success'}
@@ -33,6 +33,7 @@ def validate_flow(model,inventory):
         req(not (initial in success and edges),tid+': initial success bypass')
         if not edges:req(bool(task.get('static_reason')),tid+': no transitions needs justification')
     req(len(all_edges)==len(set(all_edges)) and set(all_edges)=={t['id'] for t in inventory['transition']},'Flow/transition inventory mismatch')
+        req(len(all_states)==len(set(all_states)) and set(all_states)=={s['id'] for s in inventory['state']},'Flow/state inventory mismatch')
     return errors
 def scenarios(model):
     return [{'task':t['id'],'transition':e['id'],'checks':['success','guard','error','cancel','retry','late-duplicate'],'source':e['source']} for t in model['tasks'] for e in t['transitions']]
