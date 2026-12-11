@@ -4,7 +4,7 @@
 
 **ThinkPoint tarafından geliştirilen açık Agent Skill.**
 
-`UX-001 v3.1.0` · MIT Lisansı · Değerlendirme sürümü
+`UX-001 v3.1.0` · Skill `3.1.1` · MIT Lisansı · Değerlendirme sürümü
 
 [English README](README.md)
 
