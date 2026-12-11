@@ -50,7 +50,10 @@ def validate(m,base,through='G6'):
    if not isinstance(f,dict):errors.append('malformed finding');continue
    require(f.get('status') in ['OPEN','CLOSED'],'invalid finding status')
    require(nonblank(f.get('id')) and nonblank(f.get('description')),'finding lacks ID/description')
-   if f.get('status')!='CLOSED':errors.append('unresolved finding: '+str(f.get('id')))
+   if f.get('status')!='CLOSED':
+    blocking=f.get('blocking_gate','G6')
+    require(blocking in GATES,'invalid finding blocking gate')
+    if blocking in GATES and int(blocking[1])<=limit:errors.append('unresolved finding: '+str(f.get('id')))
    else:
     es=f.get('evidence');require(isinstance(es,list) and bool(es),'closed finding lacks evidence')
     if isinstance(es,list):
