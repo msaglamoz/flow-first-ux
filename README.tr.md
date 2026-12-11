@@ -4,13 +4,15 @@
 
 **ThinkPoint tarafından geliştirilen açık Agent Skill.**
 
-`UX-001 v3.1.0` · Skill `3.1.1` · MIT Lisansı · Değerlendirme sürümü
+`UX-001 v3.1.0` · Skill `3.2.0` · MIT Lisansı · Değerlendirme sürümü
 
 [English README](README.md)
 
 Önce doğru iş akışı, sonra görsel arayüz. Ürün, iş akışı, etkileşim, erişilebilirlik ve kanıta dayalı kabul için platform bağımsız Agent Skill.
 
 ## Kurulum
+
+Güncel Skills CLI için Node.js 22.20 veya üzeri gerekir. Önce `node --version` ile kontrol et.
 
 **macOS / Linux:**
 
@@ -44,7 +46,7 @@ ZIP'i aç; `flow-first-ux` klasörünün tamamını hedef dizine kopyala. Window
 
 Gerekirse yeni oturum aç. Örnek istek: "Flow First UX kullan; mevcut kaynak koddan iş akışını çıkar ve G0–G6 kanıtlarıyla prototipi değerlendir."
 
-Python 3.9+ ile `python scripts/validate_skill.py` `python scripts/test_validator.py` ve `python scripts/test_pipeline_selftest.py` komutlarını skill dizininde çalıştır. Ayrıntılı kullanım için İngilizce README ve `assets/workbook.md` dosyasına bak. Başlangıç manifesti doğrulanmamış olduğundan başarısız olmalıdır. Doğrulayıcı kanıt dosyalarının varlığını, özetlerini ve beyan edilen durumları kontrol eder; kanıtın doğruluğunu veya gerçek erişilebilirliği garanti etmez.
+Python 3.12+ önerilir; Git gereklidir (Python 3.9 geriye dönük uyumluluk için test edilmektedir). Python ile `python scripts/validate_skill.py` `python scripts/test_validator.py` ve `python scripts/test_pipeline_selftest.py` komutlarını skill dizininde çalıştır. Ayrıntılı kullanım için İngilizce README ve `assets/workbook.md` dosyasına bak. Başlangıç manifesti doğrulanmamış olduğundan başarısız olmalıdır. Doğrulayıcı kanıt dosyalarının varlığını, özetlerini ve beyan edilen durumları kontrol eder; kanıtın doğruluğunu veya gerçek erişilebilirliği garanti etmez.
 
 Bu paket değerlendirme sürümüdür. Gerçek Antigravity, Claude ve Codex karşılaştırmalı testleri henüz yapılmadı. Skill ve özgün dokümantasyonu MIT lisansı ile yayımlanır (depodaki LICENSE dosyasına bakın). Harici standartlar kendi lisans koşullarına tabidir. GitHub Actions, paketin kendi doğrulayıcı testlerini çalıştıracak şekilde yapılandırılmıştır; uzak CI sonuçları [Actions](https://github.com/msaglamoz/flow-first-ux/actions) sayfasından izlenebilir.
 
@@ -55,3 +57,11 @@ Bu paket değerlendirme sürümüdür. Gerçek Antigravity, Claude ve Codex kar�
 ## ThinkPoint hakkında
 
 Flow First UX, ThinkPoint'in yapay zekâ destekli yazılım geliştirme için doğru iş akışı, kanıta dayalı uygulama ve erişilebilir arayüzleri birleştiren açık mühendislik girişimidir. Ürün adı Flow First UX, teknik skill kimliği `flow-first-ux` olarak korunur. [Marka ve atıf ilkeleri](BRAND.md).
+
+## v3.2: güvenilir test ve akış motoru
+
+[Uygulama kılavuzu (İngilizce)](references/hardened-execution.md) · [Platform adaptörleri](references/platform-adapters.md) · [Değişiklik geçmişi](CHANGELOG.md)
+
+Gerçek Git kaynak özeti, gözden geçirilmiş envanter, durum/geçiş modeli ve yapılandırılmış test raporları zorunludur. Kaynak değiştiğinde eski kanıt geçersiz olur. Boş/atlanan/başarısız raporlar, eksik kapsam ve önceki teknik kapı eksikliği engeldir. Başarısız deneme açıkça yeni denemeyle ilişkilendirilir; geçmiş korunur. Önceki manifest yeniden hazırlanmalıdır; kendiliğinden PASS olmaz. UX-001'in normatif sürümü 3.1.0 olarak kalır. Gerçek ajan, cihaz ve kullanıcı deneyimi sonuçları henüz doğrulanmadı.
+
+CI ayrıca gerçek pytest rapor entegrasyonu ve sürümü sabitlenmiş skills CLI keşfini ve proje dizinine kurulumunu sınar. Skill'in gerçek ajan içinde uygulanması ayrı değerlendirmedir.

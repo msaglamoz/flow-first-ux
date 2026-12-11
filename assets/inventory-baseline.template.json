@@ -1,0 +1,21 @@
+{
+  "revision": "",
+  "reviewer": "",
+  "review_kind": "same-agent",
+  "method": "",
+  "scope": "",
+  "artifact": "inventory-review.md",
+  "artifact_sha256": "",
+  "inventory": {
+    "task": [],
+    "transition": [],
+    "screen": [],
+    "action": [],
+    "component": [],
+    "platform": [],
+    "wcag": [],
+    "state": []
+  },
+  "wcag_exclusions": {},
+  "empty_inventory_reasons": {}
+}

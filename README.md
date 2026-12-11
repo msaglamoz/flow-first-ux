@@ -4,7 +4,7 @@
 
 **An open Agent Skill by ThinkPoint.**
 
-`UX-001 v3.1.0` · Skill `3.1.1` · MIT License · Evaluation release
+`UX-001 v3.1.0` · Skill `3.2.0` · MIT License · Evaluation release
 
 Correct workflows before beautiful interfaces. A portable Agent Skill for product discovery, workflow engineering, interaction design, accessibility and evidence-based acceptance.
 
@@ -14,7 +14,7 @@ Correct workflows before beautiful interfaces. A portable Agent Skill for produc
 
 ## Install
 
-Extract the ZIP and copy the entire `flow-first-ux` directory into the appropriate skills folder. Do not rename it or move `SKILL.md` out of the directory. Python 3.9+ is required for optional local validation scripts; they use only the standard library.
+Extract the ZIP and copy the entire `flow-first-ux` directory into the appropriate skills folder. Do not rename it or move `SKILL.md` out of the directory. Python 3.12+ is recommended (3.9 compatibility is retained, but 3.9 is end-of-life). Git and Python are required for the mandatory hardened test pipeline; the package uses the Python standard library.
 
 | Host | Project folder | Personal folder | Invoke |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Extract the ZIP and copy the entire `flow-first-ux` directory into the appropria
 
 Start a new session after installation if necessary. Ask the agent to apply the skill to a scoped task. Verify that the skill is discovered and that evidence is recorded. For hosted Claude or ChatGPT, consult the host's skill/plugin packaging and upload requirements; this archive is a standalone skill, not a marketplace plugin.
 
-Install from the public repository:
+Install from the public repository (the current Skills CLI requires Node.js 22.20 or newer; check Node first):
 
 **macOS / Linux:**
 
@@ -67,7 +67,7 @@ python path/to/flow-first-ux/scripts/validate_gates.py ux-evidence/manifest.json
 
 A new manifest intentionally fails until evidence is entered. Use `assets/workbook.md` for gate records. Use `scripts/hash_evidence.py` to calculate a file's SHA-256 digest. Only actual observations and executed tests may be accepted as evidence. A passing structural validator does not prove that claims are true.
 
-For CI, run the gate validator against the versioned manifest with `--through G6`; require this check and independent review in branch protection. Do not commit personal data or confidential evidence. This repository includes a GitHub Actions workflow for its own package tests. It does not automatically configure downstream projects or enforce branch protection. Protect the validator and review rules from unauthorized modifications.
+For CI, run the hardened pipeline plus the gate validator through G6 on the exact source snapshot; require this check and independent review in branch protection. Do not commit personal data or confidential evidence. This repository includes a GitHub Actions workflow for its own package tests. It does not automatically configure downstream projects or enforce branch protection. Protect the validator and review rules from unauthorized modifications.
 
 ## Contents
 
@@ -97,3 +97,11 @@ The skill applies UX-001's own engineering rules. Third-party standards and guid
 
 ## v3.1 execution overlay
 91 rules, risk classification, privacy and human gate approval. See `references/test-execution.md` for the mandatory executable coverage plan and `scripts/test_pipeline.py plan/run/check`. Run only reviewed commands in a safe test workspace. Manual/device/user tests and authenticated human approval remain external. The structural validator and execution checker are both required, neither certifies semantic correctness.
+
+## v3.2 hardened execution
+
+[Execution guide](references/hardened-execution.md) · [Platform adapters](references/platform-adapters.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+
+The new runner needs a reviewed inventory baseline, flow model, current Git source fingerprint and real structured test reports. A previous manifest without those fields must be rebuilt; it is not silently migrated to PASS. The normative UX-001 standard remains 3.1.0. Run the package self-tests and inspect [CI](https://github.com/msaglamoz/flow-first-ux/actions). External agent/device/user evaluations remain pending; no certification or semantic guarantee is claimed.
+
+For source-bound plan scaffolding see the execution guide. CI also exercises an actual pytest integration and a pinned skills CLI discovery and project-directory installation check; successful copying is not external-agent invocation.

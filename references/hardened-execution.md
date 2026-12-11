@@ -1,0 +1,33 @@
+# Hardened execution — skill v3.2 (UX-001 v3.1)
+
+## Trust model and scope
+Run in a clean, authorized disposable test workspace, never production. The runner is not a sandbox: even with filtered environment variables, commands can read accessible files and use the network. Use OS/container isolation, restricted credentials and synthetic data. Review the test plan and commands first. Do not copy secrets into reports or evidence. Use Git repository root as --project, an existing commit, and untracked or external evidence directory separate from sources. Submodules and symlinked source entries are unsupported and block. Ignored files/dependency installations are not fingerprinted; track dependency lockfiles and record runtime versions/CI image. Use immutable, protected CI for stronger provenance.
+
+## G0–G2
+Initialize a new manifest (select the real mode and scope):
+    python <skill>/scripts/init_manifest.py ux-evidence/manifest.json --mode prototype --project . --scope "actual scoped task"
+Then inspect the fingerprint:
+    python <skill>/scripts/evidence_integrity.py . --evidence ux-evidence
+Use the returned revision fingerprint in manifest, plan, baseline and evidence. It binds actual Git HEAD and tracked/unignored working-tree bytes, including deletions/untracked additions. Recompute after any source or test change; never set revision to an invented value. Use an independent reviewer for high-risk or release inventory. Inventory and flow models are source-derived, not invented from the implementation under test. Review source, routes, UI, roles, data paths, runtime and all supported platforms; record reviewer, method and artifact SHA. Baseline items need id, source_path (exact Git-relative path) and source_sha256. Platform items also need profile (web, desktop, ios, android, terminal, pdf, excel, other). Plan inventory IDs must exactly match the baseline. For web account for every WCAG 2.2 A/AA criterion in inventory or reviewed wcag_exclusions with specific justification. The baseline is a review record, not automatic source completeness or authenticated independence.
+
+Build the flow model from assets/flow-model.template.json. Every task has an initial state, all states, and transitions. States need id and optional terminal (success/failure/cancelled). Each transition has globally unique id, from, to, trigger (system/user), event, guard, postcondition, source; user triggers need action_reason; transitions to success need verified_result=true plus actual guard/postcondition. Static tasks need static_reason. State and transition IDs must exactly match inventory. Check via:
+    python <skill>/scripts/flow_model.py ux-evidence/flow-model.json ux-evidence/test-plan.json
+The graph checker detects missing states, unreachable or dead-end states, success bypass flags, unjustified interaction and mismatches; it emits transition scenario obligations, not actual application proof. Test those conditions against the running app. Graph loops with an exit are allowed; verify liveness and bounded retry at runtime.
+
+## G3–G6
+Use assets/test-plan.template.json. After preparing the manifest, reviewed inventory-baseline.json and flow-model.json in the evidence folder, run:
+    python <skill>/scripts/scaffold_plan.py ux-evidence/manifest.json --project . --risk low --risk-reason "reviewed rationale" --preparer "actual preparer"
+Choose the real risk and rationale, not the example defaults. Include empty_inventory_reasons in the baseline. This generates pending cases for every declared obligation; it never generates PASS or fabricates tests. Fill source, scenario, expected, method and actual assertions; consolidate cases only when real coverage warrants it. Reference the reviewed baseline and model with {path,sha256}. Each command case needs id, covers, gate, source, scenario, expected, method=command, kind, assertion, assertion_path, assertion_line, argv, report_format, expected_tests (unique report identities). The assertion source must exist within the measured source revision. Use framework-native assertions; runner cannot prove an assertion is meaningful. The report must be written fresh to FLOW_FIRST_REPORT by the reviewed command or a reviewed wrapper; do not reuse existing reports. Formats: junit, trx, axe-json, lighthouse-json. See platform-adapters.md. Release runtime tests need real environment; required manual/device/user evidence remains separate.
+
+Run:
+    python <skill>/scripts/test_pipeline.py plan ux-evidence/test-plan.json ux-evidence/manifest.json --project .
+    python <skill>/scripts/test_pipeline.py run ux-evidence/test-plan.json ux-evidence/manifest.json --gate G0 --project . --run-id g0-1 --execute-reviewed-plan
+    python <skill>/scripts/test_pipeline.py check ux-evidence/test-plan.json ux-evidence/manifest.json --gate G0 --project .
+Before check, update each passing gate/rule manifest record with evidence.test_id matching its case and evidence.path/hash pointing to the actual active report (or manual artifact). Include source, expected, actual, environment, revision, kind. Technical check integrates structural validation and execution; gate run requires preceding technical gate acceptance. Use manual/review records for non-command stages. Formal approval additionally requires --approval and genuine external human role approvals; release mode always checks declarations. A draft may be produced without formal approval but not claimed accepted.
+
+A failed run may be superseded only by a fresh run of the same gate/plan/snapshot:
+    python <skill>/scripts/test_pipeline.py run ux-evidence/test-plan.json ux-evidence/manifest.json --gate G0 --project . --run-id g0-2 --supersedes g0-1 --execute-reviewed-plan
+All logs remain in evidence. Failed active results block. Supersession cannot erase history and is not a permission to ignore defects; close findings with actual evidence. Source/plan changes invalidate receipts, including early gates. Rebuild the baseline and conservatively recheck all gates on the new snapshot. Do not accept older schemas silently.
+
+## Remaining limits
+Report parsing rejects empty, failed, skipped, missing expected identities and stale reports; it cannot prevent a deliberately forged XML/JSON result or malicious assertion. Inventory review and flow labels cannot prove semantics. File digests are integrity checks, not signatures. Human approvals are declared records, not authenticated identities. For release, use protected CI, independent source/test review, actual supported platforms/devices and representative users. Never claim universal compliance or external agent effectiveness from package tests.

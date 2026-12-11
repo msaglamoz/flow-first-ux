@@ -6,7 +6,7 @@ license: MIT
 metadata:
   author: ThinkPoint
   publisher: ThinkPoint
-  version: "3.1.1"
+  version: "3.2.0"
   standard: UX-001
 ---
 # Flow First UX
@@ -36,8 +36,12 @@ Correct workflows before beautiful interfaces. Respond in the user's language. T
 
 Provide a concise scope, AS-IS/TO-BE differences, screen/action inventory and transition model, actual tests/evidence, findings and decision. Identify platform/version and prototype vs real system. Explain what was not tested. Never equate a validator exit code with UX compliance. If blocked, identify next action and return a draft or audit report, not a completed claim.
 
-## v3.1 mandatory execution and approval overlay
+## Mandatory execution and approval (UX-001 v3.1, skill v3.2)
 
 Read [references/test-execution.md](references/test-execution.md) before G0. Apply PF-28 risk class and PF-29 human gate approval roles; classify uncertain risk upward. Apply PRIV-01–06 for personal/biometric data. Technical verification is distinct from formal approval: do not self-approve, do not fabricate human approvals, and label unapproved work as draft. High risk needs independent review. Continue authorized draft work and tests without unnecessary questions; formal gate acceptance requires the recorded human role(s).
 
 Create a source-derived inventory and complete test plan from [assets/test-plan.template.json](assets/test-plan.template.json); cover every gate, applicable rule, task, transition, screen, action, component, platform and applicable WCAG criterion. Execute actual project assertions via `scripts/test_pipeline.py run` only after reviewing commands and scope; record manual/real-device checks separately. Use `test_pipeline.py plan` and `test_pipeline.py check` alongside `validate_gates.py` at every gate. At G6 both must pass for technical verification; unresolved human approvals block formal acceptance. Never treat an unrun test or generated report as a pass. Do not report full compliance on a partial or simulated test run. Refer to the full normative source for all requirements.
+
+## Hardened execution (v3.2)
+
+Read [references/hardened-execution.md](references/hardened-execution.md) and [references/platform-adapters.md](references/platform-adapters.md) before generating evidence. Use [the scaffold guide](references/hardened-execution.md) and actual Git working-tree snapshot from `scripts/evidence_integrity.py`; include independently reviewed inventory and the task/state/transition graph. Review all excluded WCAG criteria individually. Produce actual assertion source paths and nonempty machine-readable JUnit, TRX, axe or Lighthouse reports. The test runner rejects empty/skipped/failed reports, stale snapshots, uncovered declared entities and missing preceding technical gates. Bind each gate/rule PASS to an active report or review artifact. Explicitly supersede failed same-revision runs; preserve history. Re-run all gates on a changed snapshot unless a future reviewed incremental mechanism proves reuse safe. Manual/device/user checks and authenticated approvals remain required where applicable. Never execute untrusted commands or treat this runner as a sandbox. Structural validation and report parsing cannot prove semantic correctness or inventory completeness on their own.

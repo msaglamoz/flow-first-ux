@@ -1,0 +1,3 @@
+# Security policy
+
+Report vulnerabilities privately using GitHub's private vulnerability reporting if enabled, or contact the repository owner without including credentials, personal data, biometric samples or exploit payloads in public issues. Include the affected version, minimal synthetic reproduction and observed behavior. Do not test against live production systems. This skill executes reviewed project commands; it is not a sandbox or a certification authority. Use disposable least-privilege environments and protected CI. Older releases may contain known validation gaps; use the latest tested evaluation release and inspect its changelog. No support SLA is promised.
