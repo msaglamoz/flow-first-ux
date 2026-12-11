@@ -1,6 +1,6 @@
 # Mandatory gates (UX-001 §03–07, §15–16)
 
-For each gate preserve a distinct evidence record with source IDs and artifact paths relative to the manifest. Expected results come from authoritative requirements or approved target contracts, not from the implementation under test. Reopen the earliest affected gate and all downstream gates when inputs change. The validator checks declared evidence, not its truth.
+For each gate preserve a distinct evidence record with source IDs and artifact paths relative to the manifest. Expected results come from authoritative requirements or approved target contracts, not from the implementation under test. Reopen the earliest affected gate and all downstream gates when inputs change. The validator checks declared evidence, not its truth. Use the v3.2 hardened pipeline as the combined technical acceptance check; prior gates must pass before executing later gate commands.
 
 | Gate | Read | Required record | Pass condition |
 |---|---|---|---|

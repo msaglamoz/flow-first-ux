@@ -52,7 +52,7 @@ def check_plan(plan,manifest):
             req(isinstance(c.get('argv'),list) and bool(c['argv']) and all(validstr(x) for x in c['argv']),label+': argv missing')
             req(validstr(c.get('assertion')),label+': assertion description missing')
             req(validstr(c.get('assertion_path')) and isinstance(c.get('assertion_line'),int) and c['assertion_line']>0,label+': actual assertion file/line required')
-            req(c.get('report_format') in ('junit','trx'),label+': structured report format required')
+            req(c.get('report_format') in ('junit','trx','axe-json','lighthouse-json'),label+': structured report format required')
             expected_tests=c.get('expected_tests')
             req(isinstance(expected_tests,list) and bool(expected_tests) and all(validstr(x) for x in expected_tests) and len(expected_tests)==len(set(expected_tests)),label+': expected unique test identities required')
             req(c.get('kind') in ('real','simulation','analysis'),label+': command evidence kind missing')
@@ -103,7 +103,7 @@ def run(planfile,manifestfile,project,out,gate,supersedes=()):
     out.mkdir(parents=True,exist_ok=False); rows=[]
     for c in plan['cases']:
         if c['gate']!=gate or c['method']!='command':continue
-        log=out/(c['id']+'.log'); report=out/(c['id']+'.xml'); start=time.time(); code=None; tests=[]; error=''
+        log=out/(c['id']+'.log'); report=out/(c['id']+('.json' if c['report_format'].endswith('-json') else '.xml')); start=time.time(); code=None; tests=[]; error=''
         try:
             with log.open('wb') as f:
                 proc=subprocess.run(c['argv'],cwd=project,env=safe_env(report),stdout=f,stderr=subprocess.STDOUT,timeout=min(3600,max(1,int(c.get('timeout',120)))),shell=False,check=False)

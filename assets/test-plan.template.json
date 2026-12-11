@@ -12,8 +12,17 @@
     "action": [],
     "component": [],
     "platform": [],
-    "wcag": []
+    "wcag": [],
+    "state": []
   },
   "empty_inventory_reasons": {},
-  "cases": []
+  "cases": [],
+  "inventory_baseline": {
+    "path": "inventory-baseline.json",
+    "sha256": ""
+  },
+  "flow_model": {
+    "path": "flow-model.json",
+    "sha256": ""
+  }
 }

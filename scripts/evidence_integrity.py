@@ -84,11 +84,27 @@ def report_tests(path,format_name):
     return set(results)
 
 def verify_report(path,case):
-    found=report_tests(path,case['report_format'])
+    fmt=case['report_format']
+    if fmt in ('axe-json','lighthouse-json'):
+        if not path.is_file() or path.is_symlink() or path.stat().st_size>20_000_000:raise ValueError("Missing or oversized fresh JSON report")
+        obj=json.loads(path.read_text(encoding='utf-8'))
+        if fmt=='axe-json':
+            if not all(isinstance(obj.get(k),list) for k in ('passes','violations','incomplete','inapplicable')):raise ValueError("Invalid axe report")
+            if obj['violations'] or obj['incomplete']:raise ValueError("axe violations or unresolved manual checks")
+            found={x['id'] for x in obj['passes'] if x.get('nodes')}
+        else:
+            if obj.get('runtimeError') or not isinstance(obj.get('audits'),dict):raise ValueError("Invalid Lighthouse report")
+            thresholds=case.get('thresholds',{})
+            if set(thresholds)!=set(case['expected_tests']):raise ValueError("Explicit Lighthouse thresholds for all expected audits required")
+            found=set()
+            for name,threshold in thresholds.items():
+                score=obj['audits'].get(name,{}).get('score')
+                if isinstance(threshold,(int,float)) and not isinstance(threshold,bool) and 0<=threshold<=1 and isinstance(score,(int,float)) and not isinstance(score,bool) and threshold<=score<=1:found.add(name)
+    else:found=report_tests(path,fmt)
     expected=case['expected_tests']
     if not isinstance(expected,list) or not expected or len(set(expected))!=len(expected) or not all(isinstance(x,str) and x.strip() for x in expected):
         raise ValueError("Expected unique test identities required")
-    if not set(expected)<=found:raise ValueError("Missing expected tests: "+', '.join(sorted(set(expected)-found)))
+    if not found or not set(expected)<=found:raise ValueError("Missing expected tests: "+', '.join(sorted(set(expected)-found)))
     return sorted(found)
 
 def safe_env(report):

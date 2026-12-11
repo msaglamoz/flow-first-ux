@@ -2,7 +2,7 @@
 import copy, json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from test_pipeline import RULES,GATES,CHECKS,obligations,check_plan,inputs,run,check,save,digest
-from evidence_integrity import snapshot,report_tests
+from evidence_integrity import snapshot,report_tests,verify_report
 from flow_model import validate_flow
 
 FIXTURE = '''import os
@@ -131,4 +131,14 @@ class PipelineTests(unittest.TestCase):
  def test_trx_failure(self):
     p=self.e/'report.xml';p.write_text('<TestRun><Results><UnitTestResult testName="T" outcome="Failed"/></Results></TestRun>',encoding='utf-8')
     with self.assertRaises(ValueError):report_tests(p,'trx')
+ def test_axe_adapter(self):
+    f=self.e/'axe.json';save(f,{'passes':[{'id':'label','nodes':[{}]}],'violations':[],'incomplete':[],'inapplicable':[]})
+    c={'report_format':'axe-json','expected_tests':['label']};self.assertEqual(verify_report(f,c),['label'])
+    save(f,{'passes':[{'id':'label','nodes':[{}]}],'violations':[],'incomplete':[{}],'inapplicable':[]})
+    with self.assertRaises(ValueError):verify_report(f,c)
+ def test_lighthouse_adapter(self):
+    f=self.e/'lh.json';save(f,{'audits':{'performance':{'score':0.9}}})
+    c={'report_format':'lighthouse-json','expected_tests':['performance'],'thresholds':{'performance':0.8}}
+    self.assertEqual(verify_report(f,c),['performance']);c['thresholds']['performance']=0.95
+    with self.assertRaises(ValueError):verify_report(f,c)
 if __name__=='__main__':unittest.main()
