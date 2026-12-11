@@ -20,6 +20,8 @@ class Tests(unittest.TestCase):
  def test_release_mock(self):self.m['mode']='release';self.assertTrue(self.check())
  def test_core_na(self):self.m['rules']['PF-01']={'status':'N/A','reason':'A plausible but invalid reason'};self.assertTrue(self.check())
  def test_no_review(self):self.m['review']={'kind':'pending'};self.assertTrue(self.check())
+ def test_blocked_gate_not_reported_as_na(self):self.m['gates']['G2']['status']='BLOCKED';self.assertEqual(self.check(),['G2: BLOCKED prevents acceptance'])
+ def test_na_gate_rejected(self):self.m['gates']['G2']['status']='N/A';self.assertIn('G2: gate cannot be N/A',self.check())
  def test_early_gate(self):self.m['gates']['G5']['status']='BLOCKED';self.assertEqual(validate(self.m,self.base,'G0'),[])
  def test_missing_file(self):(self.base/'fixture.txt').unlink();self.assertTrue(self.check())
 if __name__=='__main__':unittest.main()

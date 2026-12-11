@@ -32,7 +32,7 @@ def validate(m,base,through='G6'):
     for e in es:evidence(e,label,m.get('mode'))
   elif s=='N/A' and not gate:require(nonblank(rec.get('reason')) and len(rec['reason'].strip())>=12,label+': N/A needs scope justification')
   else:errors.append(label+': '+str(s)+' prevents acceptance')
-  if gate:require(s=='PASS',label+': gate cannot be N/A')
+  if gate:require(s!='N/A',label+': gate cannot be N/A')
  require(m.get('standard')=='UX-001' and m.get('version')=='3.1.0','wrong standard/version')
  require(m.get('mode') in MODES,'invalid mode');require(nonblank(m.get('revision')),'missing revision');require(nonblank(m.get('scope')),'missing scope')
  gates=m.get('gates',{});rules=m.get('rules',{});
