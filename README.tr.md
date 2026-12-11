@@ -1,5 +1,7 @@
 # Flow First UX
 
+![ThinkPoint Flow First UX](assets/brand/social-preview.svg)
+
 **ThinkPoint tarafından geliştirilen açık Agent Skill.**
 
 `UX-001 v3.1.0` · MIT Lisansı · Değerlendirme sürümü

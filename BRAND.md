@@ -17,3 +17,11 @@ Use “Flow First UX by ThinkPoint” for introductions and distribution. Keep t
 ## Attribution and license
 
 The original package is distributed under the repository's [MIT License](LICENSE). Preserve the existing copyright notice and license text. Brand attribution does not modify copyright ownership or third-party licensing, and does not imply endorsement of forks. Third-party standards and platform names are referenced for identification only.
+
+## Visual identity
+
+- Logo: [editable SVG](assets/brand/logo.svg).
+- Social preview: [1280 × 640 editable SVG](assets/brand/social-preview.svg).
+- Palette: midnight navy `#102039`, light blue `#73B8FF`, white `#F8FAFC`, muted text `#B8C9E0`.
+- The F-shaped path and check mark represent workflow and verification. Keep clear space and preserve contrast. No registered-trademark symbol or certification claims.
+- GitHub Social Preview requires a raster PNG/JPG/GIF under 1 MB; render the supplied SVG at 1280 × 640 and upload via Settings → Social preview.

@@ -1,5 +1,7 @@
 # Flow First UX
 
+![Flow First UX by ThinkPoint](assets/brand/social-preview.svg)
+
 **An open Agent Skill by ThinkPoint.**
 
 `UX-001 v3.1.0` · MIT License · Evaluation release
