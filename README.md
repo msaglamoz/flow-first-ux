@@ -103,3 +103,5 @@ The skill applies UX-001's own engineering rules. Third-party standards and guid
 [Execution guide](references/hardened-execution.md) · [Platform adapters](references/platform-adapters.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
 The new runner needs a reviewed inventory baseline, flow model, current Git source fingerprint and real structured test reports. A previous manifest without those fields must be rebuilt; it is not silently migrated to PASS. The normative UX-001 standard remains 3.1.0. Run the package self-tests and inspect [CI](https://github.com/msaglamoz/flow-first-ux/actions). External agent/device/user evaluations remain pending; no certification or semantic guarantee is claimed.
+
+For source-bound plan scaffolding see the execution guide. CI also exercises an actual pytest integration and a pinned skills CLI discovery command; discovery is not external-agent invocation.

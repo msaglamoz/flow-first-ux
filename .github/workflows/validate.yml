@@ -34,3 +34,29 @@ jobs:
       - name: Test execution pipeline
         working-directory: flow-first-ux
         run: python scripts/test_pipeline_selftest.py
+
+  integration:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: flow-first-ux
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned test framework
+        run: python -m pip install pytest==8.4.2
+      - name: Actual pytest report integration
+        working-directory: flow-first-ux
+        run: python scripts/test_framework_integration.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify skill discovery with pinned CLI
+        run: |
+          set -euo pipefail
+          npx --yes skills@1.10.1 add "$GITHUB_WORKSPACE/flow-first-ux" --list --no-telemetry --no-config | tee "$RUNNER_TEMP/skills-discovery.log"
+          grep -F 'flow-first-ux' "$RUNNER_TEMP/skills-discovery.log"

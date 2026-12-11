@@ -17,7 +17,11 @@ def validate_flow(model,inventory):
         req(bool(success),tid+': no success terminal')
         req(not any(s.get('terminal') not in (None,'success','failure','cancelled') for s in states),tid+': invalid terminal kind')
         reachable={initial}; reverse=set(finals)
+        seen_events=set()
         for e in edges:
+            signature=(e.get('from'),e.get('event'),e.get('guard'))
+            req(signature not in seen_events,tid+': duplicate event/guard in same state')
+            seen_events.add(signature)
             key=e['id']; req(e.get('from') in by and e.get('to') in by,key+': unknown state')
             req(e.get('from') not in finals,key+': transition leaves terminal')
             req(e.get('trigger') in ('user','system'),key+': missing trigger type')
