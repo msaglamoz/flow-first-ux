@@ -4,7 +4,7 @@
 
 **An open Agent Skill by ThinkPoint.**
 
-`UX-001 v3.1.0` · MIT License · Evaluation release
+`UX-001 v3.1.0` · Skill `3.1.1` · MIT License · Evaluation release
 
 Correct workflows before beautiful interfaces. A portable Agent Skill for product discovery, workflow engineering, interaction design, accessibility and evidence-based acceptance.
 

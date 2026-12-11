@@ -6,7 +6,7 @@ license: MIT
 metadata:
   author: ThinkPoint
   publisher: ThinkPoint
-  version: "3.1.0"
+  version: "3.1.1"
   standard: UX-001
 ---
 # Flow First UX
